@@ -28,6 +28,9 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .profile{font-weight:700}
 .profile small{display:block;color:var(--muted);font-weight:600}
+.small-link{font-size:13px;font-weight:700;color:var(--brand);text-decoration:underline;cursor:pointer;background:none;border:0;padding:4px 2px}
+.small-note{font-size:12px;color:var(--muted);font-weight:600;min-height:1.2em;margin:2px 0 0;text-align:right}
+.back-btn{padding:8px 14px;font-size:13px}
 .sale-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .checkbox{display:flex;align-items:center;gap:10px;font-weight:600}
@@ -68,7 +71,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <section id="app" class="hidden">
 <div class="topbar card">
 <div class="profile" id="profile"></div>
-<div><button class="ghost" id="admin-btn" type="button">Admin report</button> <button class="ghost" id="signout" type="button">Sign out</button></div>
+<div><button class="small-link" id="prev-report" type="button">Previous report</button><p id="prev-status" class="small-note"></p></div>
 </div>
 <form id="sale" class="card" autocomplete="off">
 <div class="sale-toolbar">
@@ -134,7 +137,9 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 </div>
 </section>
 <section id="admin-report" class="card hidden">
-<h2>Admin report</h2>
+<button class="ghost back-btn" id="report-back" type="button">&larr; Back</button>
+<h2>Previous report</h2>
+<p id="report-note" class="status"></p>
 <div class="admin-row">
 <label>From<input type="date" id="admin-from"></label>
 <label>To<input type="date" id="admin-to"></label>
@@ -147,10 +152,20 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 </section>
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycby68Of9rucApGh5FkW8JO24iH2AKmxwJmhncbjf2-DShLorL_3uOkf728JuY_Vv1CHU/exec';
+var SESSION_KEY='invoiceSession';
+var IDLE_MS=5*60*1000;
+var idleTimer=null;
 function by(id){return document.getElementById(id);}
 function money_(n){return new Intl.NumberFormat('en-BD',{style:'currency',currency:'BDT',maximumFractionDigits:0}).format(n||0);}
-var state={seller:null,products:[],dealers:[],photoData:'',adminPage:1};
+var state={seller:null,products:[],dealers:[],photoData:'',adminPage:1,reportReturn:null};
 function apiPost(body){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){if(!d.ok)throw new Error(d.error||'Request failed.');return d.result;});}
+function uuid_(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var h='0123456789abcdef';function s(n){var r='';for(var i=0;i<n;i++)r+=h[Math.floor(Math.random()*16)];return r;}return s(8)+'-'+s(4)+'-4'+s(3)+'-'+s(4)+'-'+s(12);}
+function loadSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
+function saveSession(s){try{localStorage.setItem(SESSION_KEY,JSON.stringify(s));}catch(e){}}
+function clearSession(){try{localStorage.removeItem(SESSION_KEY);}catch(e){}}
+function logout(){clearSession();clearTimeout(idleTimer);state.seller=null;by('app').classList.add('hidden');by('login').classList.remove('hidden');by('login-id').value='';}
+function bumpActivity(){if(!state.seller)return;var s=loadSession();if(s){s.lastActivity=Date.now();saveSession(s);}clearTimeout(idleTimer);idleTimer=setTimeout(logout,IDLE_MS);}
+['click','keydown','input','touchstart'].forEach(function(ev){document.addEventListener(ev,bumpActivity,{passive:true});});
 function fillSelect(el,values,placeholder){el.innerHTML='';if(placeholder){var o=document.createElement('option');o.value='';o.textContent=placeholder;el.appendChild(o);}values.forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);});}
 function productOptions(){return state.products.map(function(p){return '<option value="'+p.sku+'">'+p.name+' ('+p.size+') - '+p.unit+'</option>';}).join('');}
 function addItemRow(){
@@ -201,23 +216,33 @@ compressPhoto_(file).then(function(data){state.photoData=data;var p=by('photo-pr
 });
 by('add-item').addEventListener('click',addItemRow);
 by('sale-type').addEventListener('change',saleTypeChanged);
-by('login-form').addEventListener('submit',function(ev){
-ev.preventDefault();var id=by('login-id').value.trim();
-by('login-error').textContent='';
-var btn=this.querySelector('button');btn.disabled=true;btn.textContent='Signing in...';
-apiPost({action:'loadSales',id:id}).then(function(data){
-btn.disabled=false;btn.textContent='Sign in';
-if(data.isAdmin){state.seller={id:id,name:'Admin',designation:'ADMIN'};by('login').classList.add('hidden');by('app').classList.remove('hidden');by('sale').classList.add('hidden');by('admin-report').classList.remove('hidden');by('profile').innerHTML='Admin<small>Employee ID '+id+'</small>';return;}
+function enterApp(data,id){
+if(data.isAdmin){
+state.seller={id:id,name:'Admin',designation:'ADMIN'};
+saveSession({id:id,name:'Admin',designation:'ADMIN',lastActivity:Date.now()});
+by('login').classList.add('hidden');by('app').classList.remove('hidden');
+by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.remove('hidden');
+state.reportReturn={saleHidden:true,receiptHidden:true};
+by('profile').innerHTML='Admin<small>Employee ID '+id+'</small>';
+bumpActivity();return;
+}
 state.seller=data.seller;state.products=data.products||[];state.dealers=data.dealers||[];
-by('login').classList.add('hidden');by('app').classList.remove('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');by('sale').classList.remove('hidden');
+saveSession({id:data.seller.id,name:data.seller.name,designation:data.seller.designation,lastActivity:Date.now()});
+by('login').classList.add('hidden');by('app').classList.remove('hidden');
+by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');by('sale').classList.remove('hidden');
 by('profile').innerHTML=data.seller.name+'<small>Employee ID '+data.seller.id+' | '+data.seller.designation+'</small>';
 fillSelect(by('sale-type'),data.salesTypes||[],'Choose sales type');
 fillSelect(by('delivery-location'),data.deliveryLocations||[],'Choose delivery location');
 fillSelect(by('dealer-select'),state.dealers,'Choose dealer');
 by('items').innerHTML='';addItemRow();deliveryChanged();saleTypeChanged();updateTotals();
-}).catch(function(e){btn.disabled=false;btn.textContent='Sign in';by('login-error').textContent=e.message;});
+bumpActivity();
+}
+by('login-form').addEventListener('submit',function(ev){
+ev.preventDefault();var id=by('login-id').value.trim();
+by('login-error').textContent='';
+var btn=this.querySelector('button');btn.disabled=true;btn.textContent='Signing in...';
+apiPost({action:'loadSales',id:id}).then(function(data){btn.disabled=false;btn.textContent='Sign in';enterApp(data,id);}).catch(function(e){btn.disabled=false;btn.textContent='Sign in';by('login-error').textContent=e.message;});
 });
-by('signout').addEventListener('click',function(){state.seller=null;by('app').classList.add('hidden');by('login').classList.remove('hidden');by('login-id').value='';});
 by('sale').addEventListener('submit',function(ev){
 ev.preventDefault();
 var loc=by('delivery-location').value;
@@ -233,7 +258,7 @@ if(!p)p={};
 items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:Number(row.querySelector('[name=quantity]').value||0),rate:Number(row.querySelector('[name=rate]').value||0),amount:Number(row.querySelector('[name=amount]').value||0)});
 });
 }
-var payload={requestId:'req-'+Date.now()+'-'+Math.floor(Math.random()*100000),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};
+var payload={requestId:uuid_(),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};
 var btn=by('save-sale');btn.disabled=true;by('sale-status').textContent='Saving...';
 apiPost({action:'createInvoice',id:state.seller.id,input:payload}).then(function(r){
 btn.disabled=false;by('sale-status').textContent='Saved.';
@@ -262,7 +287,27 @@ by('sale').reset();state.photoData='';by('photo-name').textContent='No photo sel
 by('items').innerHTML='';addItemRow();deliveryChanged();saleTypeChanged();by('sale-status').textContent='';
 by('receipt').classList.add('hidden');by('sale').classList.remove('hidden');
 });
-by('admin-btn').addEventListener('click',function(){by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.remove('hidden');});
+by('prev-report').addEventListener('click',function(){
+if(!state.seller)return;
+by('prev-status').textContent='Loading...';
+apiPost({action:'adminReport',id:state.seller.id,from:'',to:'',page:1}).then(function(r){
+by('prev-status').textContent='';
+var row=(r.rows||[])[0];
+if(!row){by('prev-status').textContent='No previous report yet.';return;}
+by('report-note').textContent='Latest invoice: '+row.number;
+by('admin-rows').innerHTML='<tr><td>'+(row.pdfUrl?'<a href="'+row.pdfUrl+'" target="_blank" rel="noopener">'+row.number+'</a>':row.number)+'</td><td>'+row.date+'</td><td>'+row.seller+'</td><td>'+row.shop+'</td><td>'+money_(row.total)+'</td></tr>';
+by('admin-page-label').textContent='Page 1 of '+r.pages;
+state.reportReturn={saleHidden:by('sale').classList.contains('hidden'),receiptHidden:by('receipt').classList.contains('hidden')};
+by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.remove('hidden');
+}).catch(function(e){by('prev-status').textContent=e.message;});
+});
+by('report-back').addEventListener('click',function(){
+var ret=state.reportReturn;
+if(!ret||(ret.saleHidden&&ret.receiptHidden))return;
+by('admin-report').classList.add('hidden');
+by('sale').classList.toggle('hidden',ret.saleHidden);
+by('receipt').classList.toggle('hidden',ret.receiptHidden);
+});
 function loadAdmin(){
 by('admin-status').textContent='Loading...';
 apiPost({action:'adminReport',id:state.seller.id,from:by('admin-from').value,to:by('admin-to').value,page:state.adminPage}).then(function(r){
@@ -274,6 +319,16 @@ by('admin-page-label').textContent='Page '+r.page+' of '+r.pages;
 by('admin-load').addEventListener('click',function(){state.adminPage=1;loadAdmin();});
 by('admin-prev').addEventListener('click',function(){if(state.adminPage>1){state.adminPage--;loadAdmin();}});
 by('admin-next').addEventListener('click',function(){state.adminPage++;loadAdmin();});
+(function restoreSession(){
+var s=loadSession();
+if(!s||!s.id)return;
+if(Date.now()-(s.lastActivity||0)>IDLE_MS){clearSession();return;}
+state.seller={id:s.id,name:s.name,designation:s.designation};
+by('login').classList.add('hidden');by('app').classList.remove('hidden');
+by('profile').innerHTML=s.name+'<small>Employee ID '+s.id+' | '+s.designation+'</small>';
+by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');
+apiPost({action:'loadSales',id:s.id}).then(function(data){enterApp(data,s.id);}).catch(function(e){logout();});
+})();
 </script>
 </main>
 </body>
