@@ -1,0 +1,25 @@
+{
+  "name": "P.T. Consumer Products Industries",
+  "short_name": "P.T. Consumer",
+  "description": "Team login and company portfolio for P.T. Consumer Products Industries (Panna Trading), Dhaka, Bangladesh.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0a2540",
+  "background_color": "#0a2540",
+  "icons": [
+    {
+      "src": "/portfolio/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/portfolio/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
