@@ -24,7 +24,7 @@
     }
     .dashboard-profile > div:last-child { border-bottom: 0; }
     .dashboard-profile dt { color: var(--muted); }
-    .dashboard-profile dd { margin: 0; font-weight: 600; }
+    .dashboard-profile dd { margin: 0; font-weight: 600; text-align: right; }
     .dashboard-reports { margin-top: 2rem; }
     .dashboard-reports .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .dashboard-reports a[aria-disabled] {
@@ -33,8 +33,15 @@
       color: var(--muted);
       cursor: default;
     }
+    .dashboard-links { margin-top: 2rem; }
+    .dashboard-links .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-links a { display: inline-block; margin-top: .75rem; font-weight: 600; }
+    .dashboard-tsms { margin-top: 2rem; }
+    .dashboard-tsms ul { margin: 0; padding-left: 1.25rem; }
+    .dashboard-tsms li { padding: .25rem 0; }
+    .dashboard-dealer { margin-top: 2rem; }
     @media (max-width: 640px) {
-      .dashboard-reports .grid { grid-template-columns: 1fr; }
+      .dashboard-reports .grid, .dashboard-links .grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -60,11 +67,29 @@
       <section aria-labelledby="profile-title">
         <h1 id="profile-title">Your profile</h1>
         <dl class="card dashboard-profile">
-          <div><dt>Name</dt><dd>&mdash;</dd></div>
-          <div><dt>Role</dt><dd>&mdash;</dd></div>
-          <div><dt>Area</dt><dd>&mdash;</dd></div>
-          <div><dt>Employee ID</dt><dd>&mdash;</dd></div>
+          <div><dt>Name</dt><dd id="profile-name">&mdash;</dd></div>
+          <div><dt>Role</dt><dd id="profile-role">&mdash;</dd></div>
+          <div><dt>Area</dt><dd id="profile-area">&mdash;</dd></div>
+          <div><dt>Employee ID</dt><dd id="profile-id">&mdash;</dd></div>
         </dl>
+      </section>
+
+      <section class="dashboard-dealer" id="dealer-section" aria-labelledby="dealer-title" hidden>
+        <h2 id="dealer-title">Your dealer</h2>
+        <dl class="card dashboard-profile">
+          <div><dt>Dealer</dt><dd id="dealer-name">&mdash;</dd></div>
+          <div><dt>Dealer ID</dt><dd id="dealer-id">&mdash;</dd></div>
+        </dl>
+      </section>
+
+      <section class="dashboard-tsms" id="tsm-section" aria-labelledby="tsm-title" hidden>
+        <h2 id="tsm-title">Your TSMs</h2>
+        <ul class="card" id="tsm-list"></ul>
+      </section>
+
+      <section class="dashboard-links" id="links-section" aria-labelledby="links-title" hidden>
+        <h2 id="links-title">Universal links</h2>
+        <div class="grid" id="links-grid"></div>
       </section>
 
       <section class="dashboard-reports" aria-labelledby="reports-title">
@@ -98,6 +123,47 @@
     </div>
   </footer>
   <script>
+    (function () {
+      var person = null;
+      try { person = JSON.parse(sessionStorage.getItem('ptc-person') || 'null'); } catch (err) { person = null; }
+      if (!person || !person.ok) { window.location.href = '/'; return; }
+      document.getElementById('profile-name').textContent = person.name || '';
+      document.getElementById('profile-role').textContent = person.role || '';
+      document.getElementById('profile-area').textContent = person.area || '';
+      document.getElementById('profile-id').textContent = person.id || '';
+      if (person.role === 'SR' && person.dealer) {
+        document.getElementById('dealer-name').textContent = person.dealer;
+        document.getElementById('dealer-id').textContent = person.dealerId || '';
+        document.getElementById('dealer-section').hidden = false;
+      }
+      if (person.role === 'RSM' && person.tsms && person.tsms.length) {
+        var list = document.getElementById('tsm-list');
+        person.tsms.forEach(function (tsm) {
+          var item = document.createElement('li');
+          item.textContent = (tsm.name ? tsm.name + ' (' + tsm.id + ')' : tsm.id);
+          list.appendChild(item);
+        });
+        document.getElementById('tsm-section').hidden = false;
+      }
+      if (person.links && person.links.length) {
+        var grid = document.getElementById('links-grid');
+        person.links.forEach(function (link) {
+          var card = document.createElement('article');
+          card.className = 'card';
+          var heading = document.createElement('h3');
+          heading.textContent = link.name;
+          var anchor = document.createElement('a');
+          anchor.href = link.link;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener';
+          anchor.textContent = 'Open ' + link.name;
+          card.appendChild(heading);
+          card.appendChild(anchor);
+          grid.appendChild(card);
+        });
+        document.getElementById('links-section').hidden = false;
+      }
+    })();
     document.querySelectorAll('.dashboard-reports a[aria-disabled="true"]').forEach(function (link) {
       link.addEventListener('click', function (event) { event.preventDefault(); });
     });
