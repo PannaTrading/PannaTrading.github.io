@@ -6,7 +6,8 @@
   <title>Login — P.T. Consumer Products Industries</title>
   <meta name="description" content="Team login for P.T. Consumer Products Industries (Panna Trading). TSM and RSM team members log in with their employee ID.">
   <link rel="icon" type="image/png" href="portfolio/favicon.png">
-  <link rel="apple-touch-icon" href="portfolio/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="portfolio/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0a2540">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,22 +17,27 @@
     .login-wrap { max-width: 540px; }
     .login-card { padding: 2rem; }
     .login-message { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .login-note { font-size: .92rem; } @media (max-width: 640px) { .login-card { padding: 1.25rem; } .login-card .btn { width: 100%; min-height: 48px; } .field input { min-height: 48px; } .header-inner { flex-wrap: wrap; } }
+    .login-card button:disabled { opacity: .65; cursor: default; }
+    @media (max-width: 640px) {
+      .login-card { padding: 1.25rem; }
+      .login-card .btn { width: 100%; min-height: 48px; }
+      .field input { min-height: 48px; }
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./">
-        <img class="brand-logo" src="portfolio/logo.png" alt="P.T. Consumer Products Industries logo" width="160" height="40">
+        <span class="brand-mark"><img src="portfolio/logo.png" alt="P.T. Consumer Products Industries logo"></span>
         <span class="brand-text">
           <strong>P.T. Consumer Products Industries</strong>
           <small>Panna Trading · Est. 2014</small>
         </span>
       </a>
-      <nav class="nav" aria-label="Main">
+      <nav class="main-nav" aria-label="Main">
         <a href="portfolio/">Portfolio</a>
-        <a href="dashboard/">Dashboard</a>
+        <a href="invoice/">Sales &amp; Invoice</a>
       </nav>
     </div>
   </header>
@@ -39,19 +45,16 @@
   <main class="section">
     <div class="wrap login-wrap">
       <section class="card login-card" aria-labelledby="login-title">
-        <p class="eyebrow">P.T. Consumer Products Industries</p>
         <h1 id="login-title">Team login</h1>
         <p class="lead">TSM and RSM team members log in with their employee ID.</p>
-        <form id="login-form" novalidate>
+        <p class="login-message" role="status">Team login will be available once the employee roster is connected.</p>
+        <form>
           <div class="field">
             <label for="employee-id">Employee ID</label>
-            <input id="employee-id" name="employee-id" type="text" inputmode="text" autocomplete="username" placeholder="Enter your employee ID" required>
+            <input id="employee-id" type="text" autocomplete="username" disabled>
           </div>
-          <p class="login-message" id="login-message" role="status" hidden></p>
-          <button class="btn btn-primary" type="submit">Login</button>
+          <button class="btn btn-primary" type="button" disabled>Login</button>
         </form>
-        <p class="muted login-note">Your ID will be checked against the employee sheet once the login is connected. Nothing is checked or saved yet.</p>
-        <p><a href="portfolio/">View the company portfolio &rarr;</a></p>
       </section>
     </div>
   </main>
@@ -59,23 +62,9 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p><strong>P.T. Consumer Products Industries</strong> · Panna Trading · Est. 2014</p>
-      <p class="muted">A family-owned consumer goods company serving Bangladesh since 2014.</p>
       <p><a href="portfolio/">Company portfolio</a> · <a href="dashboard/">Team dashboard</a></p>
     </div>
   </footer>
 
-  <script>
-    document.getElementById('login-form').addEventListener('submit', function (event) {
-      event.preventDefault();
-      var message = document.getElementById('login-message');
-      var id = document.getElementById('employee-id').value.trim();
-      message.hidden = false;
-      if (!id) {
-        message.textContent = 'Please enter your employee ID first.';
-        return;
-      }
-      message.textContent = 'Login is coming soon — the employee ID sheet is being connected. Your ID has not been checked or saved yet.';
-    });
-  </script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script></body>
 </html>
