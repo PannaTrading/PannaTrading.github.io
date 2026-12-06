@@ -356,4 +356,4 @@ section[id]{scroll-margin-top:84px}
 .report{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin-top:18px}
 .report h3{margin-top:0}
 .report p{margin:6px 0}
-@media(max-width:640px){.product-img{height:170px}.field-row{grid-template-columns:1fr}}
+@media(max-width:640px){.product-img{height:170px}.field-row{grid-template-columns:1fr}} /* Phone tap targets (48px+) and login/dashboard nav */ .nav{display:flex;flex-wrap:wrap;gap:2px 18px}.nav a{color:var(--muted);text-decoration:none;font-weight:500;padding:10px 0} @media (max-width:640px){.btn{min-height:48px}.field input,.field textarea{min-height:48px;font-size:16px}.nav a{padding:12px 0}}
