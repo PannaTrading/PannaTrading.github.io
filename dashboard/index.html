@@ -13,6 +13,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../portfolio/style.css">
+  <style>
+    .dashboard-profile { margin: 0; }
+    .dashboard-profile > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .65rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dashboard-profile > div:last-child { border-bottom: 0; }
+    .dashboard-profile dt { color: var(--muted); }
+    .dashboard-profile dd { margin: 0; font-weight: 600; }
+    .dashboard-reports { margin-top: 2rem; }
+    .dashboard-reports .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dashboard-reports a[aria-disabled] {
+      display: inline-block;
+      margin-top: .75rem;
+      color: var(--muted);
+      cursor: default;
+    }
+    @media (max-width: 640px) {
+      .dashboard-reports .grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -33,8 +57,36 @@
 
   <main class="section">
     <div class="wrap">
-      <h1>Your report links</h1>
-      <p>Reports will be available once team login is connected.</p>
+      <section aria-labelledby="profile-title">
+        <h1 id="profile-title">Your profile</h1>
+        <dl class="card dashboard-profile">
+          <div><dt>Name</dt><dd>&mdash;</dd></div>
+          <div><dt>Role</dt><dd>&mdash;</dd></div>
+          <div><dt>Area</dt><dd>&mdash;</dd></div>
+          <div><dt>Employee ID</dt><dd>&mdash;</dd></div>
+        </dl>
+      </section>
+
+      <section class="dashboard-reports" aria-labelledby="reports-title">
+        <h2 id="reports-title">Your report links</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Sales</h3>
+            <p>Your sales report.</p>
+            <a href="#" aria-disabled="true" aria-label="Sales report coming soon">Coming soon</a>
+          </article>
+          <article class="card">
+            <h3>Visit</h3>
+            <p>Your visit report.</p>
+            <a href="#" aria-disabled="true" aria-label="Visit report coming soon">Coming soon</a>
+          </article>
+          <article class="card">
+            <h3>Stock</h3>
+            <p>Your stock report.</p>
+            <a href="#" aria-disabled="true" aria-label="Stock report coming soon">Coming soon</a>
+          </article>
+        </div>
+      </section>
       <p><a class="btn btn-primary" href="../">Back to login</a></p>
     </div>
   </main>
@@ -45,5 +97,13 @@
       <p><a href="../">Team login</a> · <a href="../portfolio/">Company portfolio</a></p>
     </div>
   </footer>
-<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script></body>
+  <script>
+    document.querySelectorAll('.dashboard-reports a[aria-disabled="true"]').forEach(function (link) {
+      link.addEventListener('click', function (event) { event.preventDefault(); });
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
+    }
+  </script>
+</body>
 </html>
