@@ -255,7 +255,9 @@ document.querySelectorAll('#items .item').forEach(function(row){
 var sku=row.querySelector('[name=product]').value;
 var p=null;state.products.forEach(function(x){if(x.sku===sku)p=x;});
 if(!p)p={};
-items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:Number(row.querySelector('[name=quantity]').value||0),rate:Number(row.querySelector('[name=rate]').value||0),amount:Number(row.querySelector('[name=amount]').value||0)});
+var q=Number(row.querySelector('[name=quantity]').value||0);
+var rt=Number(row.querySelector('[name=rate]').value||0);
+items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:q,rate:rt,amount:Number(row.querySelector('[name=amount]').value||0),ratePaisa:Math.round(rt*100)});
 });
 }
 var payload={requestId:uuid_(),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};
