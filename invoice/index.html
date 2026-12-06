@@ -220,16 +220,20 @@ by('items').innerHTML='';addItemRow();deliveryChanged();saleTypeChanged();update
 by('signout').addEventListener('click',function(){state.seller=null;by('app').classList.add('hidden');by('login').classList.remove('hidden');by('login-id').value='';});
 by('sale').addEventListener('submit',function(ev){
 ev.preventDefault();
-var form=new FormData(this);
-var payload={};form.forEach(function(v,k){payload[k]=v;});
-payload.whatsapp=payload.whatsapp==='on';
-payload.requestId='req-' + Date.now() + '-' + Math.floor(Math.random()*100000);
-payload.photoData=state.photoData||'';
-if(by('sale-type').value==='visite'){payload.items=[];}
-else{payload.items=[];document.querySelectorAll('#items .item').forEach(function(row){
+var loc=by('delivery-location').value;
+var place='';
+if(loc==='Dealer')place=by('dealer-select').value;
+else if(loc==='Depo')place=by('depot-input').value;
+var items=[];
+if(by('sale-type').value!=='visite'){
+document.querySelectorAll('#items .item').forEach(function(row){
 var sku=row.querySelector('[name=product]').value;
-var p=state.products.find(function(x){return x.sku===sku;})||{};
-payload.items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:Number(row.querySelector('[name=quantity]').value||0),rate:Number(row.querySelector('[name=rate]').value||0),amount:Number(row.querySelector('[name=amount]').value||0)});});}
+var p=null;state.products.forEach(function(x){if(x.sku===sku)p=x;});
+if(!p)p={};
+items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:Number(row.querySelector('[name=quantity]').value||0),rate:Number(row.querySelector('[name=rate]').value||0),amount:Number(row.querySelector('[name=amount]').value||0)});
+});
+}
+var payload={requestId:'req-'+Date.now()+'-'+Math.floor(Math.random()*100000),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};
 var btn=by('save-sale');btn.disabled=true;by('sale-status').textContent='Saving...';
 apiPost({action:'createInvoice',id:state.seller.id,input:payload}).then(function(r){
 btn.disabled=false;by('sale-status').textContent='Saved.';
