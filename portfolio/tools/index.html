@@ -6,7 +6,7 @@
 <title>Field Tools — P.T. Consumer Products Industries (Panna Trading)</title>
 <meta name="description" content="Field tools for the Panna Trading team, hosted on the company portfolio site. Each tool has its own short link.">
 <link rel="icon" type="image/png" href="../favicon.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0a2540">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -171,5 +171,5 @@ document.getElementById('emi-form').addEventListener('submit',function(e){e.prev
 document.getElementById('sales-form').addEventListener('submit',function(e){e.preventDefault();document.getElementById('report-date').textContent=document.getElementById('sales-date').value;document.getElementById('report-person').textContent=document.getElementById('sales-person').value;document.getElementById('report-area').textContent=document.getElementById('sales-area').value;document.getElementById('report-total').textContent=money(document.getElementById('sales-total').value);document.getElementById('report-cash').textContent=money(document.getElementById('sales-cash').value);var due=document.getElementById('sales-due').value;document.getElementById('report-due').textContent=money(due===''?'0':due);document.getElementById('report-notes').textContent=document.getElementById('sales-notes').value||'—';document.getElementById('sales-report').hidden=false;});
 document.getElementById('sales-print').addEventListener('click',function(){window.print();});
 </script>
-</body>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script></body>
 </html>
