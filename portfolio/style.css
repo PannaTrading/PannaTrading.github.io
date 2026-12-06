@@ -357,3 +357,22 @@ section[id]{scroll-margin-top:84px}
 .report h3{margin-top:0}
 .report p{margin:6px 0}
 @media(max-width:640px){.product-img{height:170px}.field-row{grid-template-columns:1fr}} /* Phone tap targets (48px+) and login/dashboard nav */ .nav{display:flex;flex-wrap:wrap;gap:2px 18px}.nav a{color:var(--muted);text-decoration:none;font-weight:500;padding:10px 0} @media (max-width:640px){.btn{min-height:48px}.field input,.field textarea{min-height:48px;font-size:16px}.nav a{padding:12px 0}}
+/* ---- Mobile layout fix: stack grids and stop horizontal overflow on phones ---- */
+html, body { overflow-x: hidden; }
+img { height: auto; }
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .section { padding: 48px 0; }
+  .product-grid, .biz-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; gap: 12px; }
+  .product-card, .biz-card, .stat-card, .contact-card, .brand-chip { min-width: 0; }
+  .product-img { height: 200px; }
+  .tools-banner { padding: 28px 20px; }
+  .tools-banner .btn { margin-left: 0; width: 100%; }
+  .contact-card { padding: 22px 18px; }
+  .contact-card address, .contact-card a { overflow-wrap: anywhere; }
+  .footer-inner { gap: 12px; }
+}
+@media (max-width: 400px) {
+  .hero h1 { font-size: 1.75rem; }
+}
