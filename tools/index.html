@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field Tools — P.T. Consumer Products Industries (Panna Trading)</title>
 <meta name="description" content="Field tools for the Panna Trading team, hosted on the company portfolio site. Each tool has its own short link.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta name="theme-color" content="#0a2540">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="../"><span class="brand-mark">PT</span><span class="brand-text">P.T. Consumer Products Industries</span></a>
+    <a class="brand" href="../"><span class="brand-mark"><img src="/favicon.svg" alt="P.T. Consumer Products Industries logo"></span><span class="brand-text">P.T. Consumer Products Industries</span></a>
     <nav class="main-nav" aria-label="Main navigation">
       <a href="../#about">About</a>
       <a href="../#products">Products</a>
@@ -19,35 +22,154 @@
     </nav>
   </div>
 </header>
-
 <main>
   <section class="hero hero-small">
     <div class="wrap">
       <p class="eyebrow">Panna Trading &middot; Field Team</p>
       <h1>Field Tools</h1>
-      <p class="lead">The company&rsquo;s script tools live here, on our own site &mdash; so every tool has a short, easy-to-share link.</p>
+      <p class="lead">The company&rsquo;s script tools live here, on our own site&mdash;so every tool has a short, easy-to-share link.</p>
     </div>
   </section>
-
   <section class="section">
     <div class="wrap">
       <h2>How tools are added</h2>
-      <p>Each tool gets its own folder under <code>/tools/</code>, for example <code>/tools/sales-report/</code>. That gives it a short link like <code>pannatrading.github.io/portfolio/tools/sales-report/</code> that field staff can open on any phone.</p>
+      <p>Each tool gets its own folder under <code>/tools/</code>, for example <code>/tools/sales-report/</code> &rarr; <code>pannatrading.github.io/tools/sales-report/</code>.</p>
       <div class="grid">
-        <article class="card">
-          <h3>No tools published yet</h3>
-          <p>New tools will appear here as soon as they are added. Check back soon, or ask the office for the latest tool link.</p>
-        </article>
+        <div class="card tool-card">
+          <span class="card-icon">&#128200;</span>
+          <h3>Margin Calculator</h3>
+          <p>Work out profit margin and selling price.</p>
+          <a class="btn btn-ghost" href="#margin">Open tool &rarr;</a>
+        </div>
+        <div class="card tool-card">
+          <span class="card-icon">&#128202;</span>
+          <h3>Discount Calculator</h3>
+          <p>Apply trade discounts and see the final price.</p>
+          <a class="btn btn-ghost" href="#discount">Open tool &rarr;</a>
+        </div>
+        <div class="card tool-card">
+          <span class="card-icon">&#129518;</span>
+          <h3>EMI Calculator</h3>
+          <p>Monthly instalments for equipment or stock loans.</p>
+          <a class="btn btn-ghost" href="#emi">Open tool &rarr;</a>
+        </div>
+        <div class="card tool-card">
+          <span class="card-icon">&#128195;</span>
+          <h3>Sales Report</h3>
+          <p>Create a printable daily sales report (PDF).</p>
+          <a class="btn btn-ghost" href="#sales">Open tool &rarr;</a>
+        </div>
       </div>
-      <p><a href="../">&larr; Back to the company portfolio</a></p>
+      <div class="tools-stats">
+        <div class="stat"><strong id="stat-tools">4</strong><span>Tools ready</span></div>
+        <div class="stat"><strong>0</strong><span>Sign-up needed</span></div>
+        <div class="stat"><strong>100%</strong><span>Free to use</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="section section-alt" id="margin">
+    <div class="wrap">
+      <p class="kicker">Calculator</p>
+      <h2>Margin Calculator</h2>
+      <p>Enter the cost price and selling price to see the margin amount and margin percentage.</p>
+      <form class="calc" id="margin-form">
+        <div class="field-row">
+          <label class="field">Cost price (&#2547;) <input type="number" id="margin-cost" min="0" step="0.01" placeholder="e.g. 120" required></label>
+          <label class="field">Selling price (&#2547;) <input type="number" id="margin-price" min="0" step="0.01" placeholder="e.g. 150" required></label>
+        </div>
+        <p><button class="btn btn-primary" type="submit">Calculate margin</button></p>
+        <p class="calc-result" id="margin-result" role="status">Enter values and press Calculate margin.</p>
+      </form>
+    </div>
+  </section>
+  <section class="section" id="discount">
+    <div class="wrap">
+      <p class="kicker">Calculator</p>
+      <h2>Discount Calculator</h2>
+      <p>Enter the price and discount percentage to see the discount amount and the final price.</p>
+      <form class="calc" id="discount-form">
+        <div class="field-row">
+          <label class="field">Price (&#2547;) <input type="number" id="discount-price" min="0" step="0.01" placeholder="e.g. 500" required></label>
+          <label class="field">Discount (%) <input type="number" id="discount-pct" min="0" max="100" step="0.01" placeholder="e.g. 10" required></label>
+        </div>
+        <p><button class="btn btn-primary" type="submit">Calculate discount</button></p>
+        <p class="calc-result" id="discount-result" role="status">Enter values and press Calculate discount.</p>
+      </form>
+    </div>
+  </section>
+  <section class="section section-alt" id="emi">
+    <div class="wrap">
+      <p class="kicker">Calculator</p>
+      <h2>EMI Calculator</h2>
+      <p>Enter the loan amount, annual interest rate and tenure in months to see the monthly instalment.</p>
+      <form class="calc" id="emi-form">
+        <div class="field-row">
+          <label class="field">Loan amount (&#2547;) <input type="number" id="emi-principal" min="0" step="0.01" placeholder="e.g. 100000" required></label>
+          <label class="field">Annual interest rate (%) <input type="number" id="emi-rate" min="0" step="0.01" placeholder="e.g. 12" required></label>
+          <label class="field">Tenure (months) <input type="number" id="emi-months" min="1" step="1" placeholder="e.g. 12" required></label>
+        </div>
+        <p><button class="btn btn-primary" type="submit">Calculate EMI</button></p>
+        <p class="calc-result" id="emi-result" role="status">Enter values and press Calculate EMI.</p>
+      </form>
+    </div>
+  </section>
+  <section class="section" id="sales">
+    <div class="wrap">
+      <p class="kicker">Report</p>
+      <h2>Sales Report</h2>
+      <p>Fill in the details, then print or save the report as a PDF from your browser.</p>
+      <form class="calc" id="sales-form">
+        <div class="field-row">
+          <label class="field">Date <input type="date" id="sales-date" required></label>
+          <label class="field">Salesperson <input type="text" id="sales-person" placeholder="Name" required></label>
+          <label class="field">Area / Route <input type="text" id="sales-area" placeholder="e.g. Motijheel" required></label>
+        </div>
+        <div class="field-row">
+          <label class="field">Total sales (&#2547;) <input type="number" id="sales-total" min="0" step="0.01" placeholder="e.g. 25000" required></label>
+          <label class="field">Cash collected (&#2547;) <input type="number" id="sales-cash" min="0" step="0.01" placeholder="e.g. 20000" required></label>
+          <label class="field">Due (&#2547;) <input type="number" id="sales-due" min="0" step="0.01" placeholder="e.g. 5000"></label>
+        </div>
+        <label class="field">Notes <textarea id="sales-notes" rows="3" placeholder="Anything to note for the day"></textarea></label>
+        <p><button class="btn btn-primary" type="submit">Generate report</button> <button class="btn btn-ghost" type="button" id="sales-print">Print / Save as PDF</button></p>
+        <div class="report" id="sales-report" hidden>
+          <h3>Daily Sales Report &mdash; P.T. Consumer Products Industries</h3>
+          <p><strong>Date:</strong> <span id="report-date"></span></p>
+          <p><strong>Salesperson:</strong> <span id="report-person"></span></p>
+          <p><strong>Area / Route:</strong> <span id="report-area"></span></p>
+          <p><strong>Total sales:</strong> &#2547;<span id="report-total"></span></p>
+          <p><strong>Cash collected:</strong> &#2547;<span id="report-cash"></span></p>
+          <p><strong>Due:</strong> &#2547;<span id="report-due"></span></p>
+          <p><strong>Notes:</strong> <span id="report-notes"></span></p>
+        </div>
+      </form>
     </div>
   </section>
 </main>
-
 <footer class="site-footer">
-  <div class="wrap">
-    <p>&copy; P.T. Consumer Products Industries (Panna Trading). All rights reserved. &middot; <a href="https://pannabd.com">pannabd.com</a></p>
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">P.T. Consumer Products Industries</p>
+      <p>Panna Trading &mdash; Dhaka, Bangladesh</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="../#about">About</a>
+      <a href="../#products">Products</a>
+      <a href="../#contact">Contact</a>
+      <a href="./">Tools</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>&copy; P.T. Consumer Products Industries (Panna Trading). All rights reserved.</p>
+    <p><a href="https://pannabd.com">pannabd.com</a></p>
   </div>
 </footer>
+<script>
+function money(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+document.getElementById('margin-form').addEventListener('submit',function(e){e.preventDefault();var c=parseFloat(document.getElementById('margin-cost').value);var p=parseFloat(document.getElementById('margin-price').value);var m=p-c;var pct=c? (m/c*100):0;document.getElementById('margin-result').textContent='Margin: ৳'+money(m)+' ('+pct.toFixed(2)+'% of cost).';});
+document.getElementById('discount-form').addEventListener('submit',function(e){e.preventDefault();var p=parseFloat(document.getElementById('discount-price').value);var d=parseFloat(document.getElementById('discount-pct').value);var amt=p*d/100;document.getElementById('discount-result').textContent='Discount: ৳'+money(amt)+'. Final price: ৳'+money(p-amt)+'.';});
+document.getElementById('emi-form').addEventListener('submit',function(e){e.preventDefault();var P=parseFloat(document.getElementById('emi-principal').value);var r=parseFloat(document.getElementById('emi-rate').value)/100/12;var n=parseInt(document.getElementById('emi-months').value,10);var emi=r? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;document.getElementById('emi-result').textContent='Monthly EMI: ৳'+money(emi)+'. Total payable: ৳'+money(emi*n)+'.';});
+document.getElementById('sales-form').addEventListener('submit',function(e){e.preventDefault();document.getElementById('report-date').textContent=document.getElementById('sales-date').value;document.getElementById('report-person').textContent=document.getElementById('sales-person').value;document.getElementById('report-area').textContent=document.getElementById('sales-area').value;document.getElementById('report-total').textContent=money(document.getElementById('sales-total').value);document.getElementById('report-cash').textContent=money(document.getElementById('sales-cash').value);var due=document.getElementById('sales-due').value;document.getElementById('report-due').textContent=money(due===''?'0':due);document.getElementById('report-notes').textContent=document.getElementById('sales-notes').value||'—';document.getElementById('sales-report').hidden=false;});
+document.getElementById('sales-print').addEventListener('click',function(){window.print();});
+</script>
 </body>
 </html>
