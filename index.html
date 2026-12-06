@@ -6,7 +6,7 @@
   <title>Login — P.T. Consumer Products Industries</title>
   <meta name="description" content="Team login for P.T. Consumer Products Industries (Panna Trading). TSM and RSM team members log in with their employee ID.">
   <link rel="icon" type="image/png" href="portfolio/favicon.png">
-  <link rel="apple-touch-icon" href="portfolio/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="portfolio/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0a2540">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
     .login-wrap { max-width: 540px; }
     .login-card { padding: 2rem; }
     .login-message { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .login-note { font-size: .92rem; }
+    .login-note { font-size: .92rem; } @media (max-width: 640px) { .login-card { padding: 1.25rem; } .login-card .btn { width: 100%; min-height: 48px; } .field input { min-height: 48px; } .header-inner { flex-wrap: wrap; } }
   </style>
 </head>
 <body>
@@ -77,5 +77,5 @@
       message.textContent = 'Login is coming soon — the employee ID sheet is being connected. Your ID has not been checked or saved yet.';
     });
   </script>
-</body>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script></body>
 </html>
