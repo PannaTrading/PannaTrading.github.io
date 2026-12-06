@@ -17,7 +17,7 @@
     .login-wrap { max-width: 540px; }
     .login-card { padding: 2rem; }
     .login-message { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .login-card button:disabled { opacity: .65; cursor: default; }
+    .login-message[hidden] { display: none; }
     .login-card .login-credit {
       margin: 1.25rem 0 0;
       color: var(--muted);
@@ -43,8 +43,8 @@
         </span>
       </a>
       <nav class="main-nav" aria-label="Main">
+        <a href="./" aria-current="page">Login</a>
         <a href="portfolio/">Portfolio</a>
-        <a href="invoice/">Sales &amp; Invoice</a>
       </nav>
     </div>
   </header>
@@ -53,16 +53,16 @@
     <div class="wrap login-wrap">
       <section class="card login-card" aria-labelledby="login-title">
         <h1 id="login-title">Team login</h1>
-        <p class="lead">TSM and RSM team members log in with their employee ID.</p>
-        <p class="login-message" role="status">Team login will be available once the employee roster is connected.</p>
-        <form>
+        <p>Enter your Employee ID to open your dashboard.</p>
+        <p class="login-message" id="login-error" role="alert" hidden>ID not found — please check your Employee ID.</p>
+        <form id="login-form" action="#" method="post">
           <div class="field">
             <label for="employee-id">Employee ID</label>
-            <input id="employee-id" type="text" autocomplete="username" disabled>
+            <input id="employee-id" name="employee-id" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 3680" required>
           </div>
-          <button class="btn btn-primary" type="button" disabled>Login</button>
+          <button class="btn btn-primary" type="submit">Login</button>
         </form>
-        <p class="login-credit">Developed by <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener">Masum Billah</a></p>
+        <p class="login-credit">Developed by <a href="https://www.linkedin.com/in/itsmebillah">Masum Billah</a></p>
       </section>
     </div>
   </main>
@@ -70,9 +70,31 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p><strong>P.T. Consumer Products Industries</strong> · Panna Trading · Est. 2014</p>
-      <p><a href="portfolio/">Company portfolio</a> · <a href="dashboard/">Team dashboard</a></p>
+      <p><a href="./">Team login</a> · <a href="portfolio/">Company portfolio</a></p>
     </div>
   </footer>
-
-<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); }); }</script></body>
+  <script>
+    var LOGIN_API_URL = 'https://script.google.com/macros/s/AKfycbwVdLzZ0YK2D6b4_2NBp-bAGxZLIwuSOW-B4vmJJBy8YuOglM4VExs0e-1DjSh9sMczyA/exec';
+    document.getElementById('login-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var id = document.getElementById('employee-id').value.trim();
+      var error = document.getElementById('login-error');
+      if (!id) { error.hidden = false; return; }
+      fetch(LOGIN_API_URL + '?id=' + encodeURIComponent(id))
+        .then(function (response) { return response.json(); })
+        .then(function (person) {
+          if (person && person.ok) {
+            sessionStorage.setItem('ptc-person', JSON.stringify(person));
+            window.location.href = '/dashboard/';
+          } else {
+            error.hidden = false;
+          }
+        })
+        .catch(function () { error.hidden = false; });
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
+    }
+  </script>
+</body>
 </html>
