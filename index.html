@@ -18,6 +18,13 @@
     .login-card { padding: 2rem; }
     .login-message { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .login-card button:disabled { opacity: .65; cursor: default; }
+    .login-credit {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: .875rem;
+      text-align: center;
+    }
+    .login-credit a { color: inherit; text-underline-offset: .15em; }
     @media (max-width: 640px) {
       .login-card { padding: 1.25rem; }
       .login-card .btn { width: 100%; min-height: 48px; }
@@ -55,6 +62,7 @@
           </div>
           <button class="btn btn-primary" type="button" disabled>Login</button>
         </form>
+        <p class="login-credit">Developed by <a href="https://github.com/itsmebillah" target="_blank" rel="noopener">Masum Billah</a></p>
       </section>
     </div>
   </main>
