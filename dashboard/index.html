@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — P.T. Consumer Products Industries</title>
+  <meta name="description" content="Personal dashboard for the P.T. Consumer Products Industries team. Your profile and report links will appear here after you log in.">
+  <link rel="icon" type="image/png" href="../portfolio/favicon.png">
+  <link rel="apple-touch-icon" href="../portfolio/apple-touch-icon.png">
+  <meta name="theme-color" content="#0a2540">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../portfolio/style.css">
+  <style>
+    .profile-list { display: grid; gap: .6rem; margin: 0; }
+    .profile-list div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+    .profile-list dt { color: var(--muted); }
+    .profile-list dd { margin: 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <img class="brand-logo" src="../portfolio/logo.png" alt="P.T. Consumer Products Industries logo" width="160" height="40">
+        <span class="brand-text">
+          <strong>P.T. Consumer Products Industries</strong>
+          <small>Panna Trading · Est. 2014</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="../">Login</a>
+        <a href="../portfolio/">Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <p class="eyebrow">Team dashboard</p>
+      <h1>Your dashboard</h1>
+      <p class="lead">Your name, role and area will appear here after you log in.</p>
+
+      <section class="card" aria-labelledby="profile-title">
+        <h2 id="profile-title">Your profile</h2>
+        <dl class="profile-list">
+          <div><dt>Name</dt><dd>—</dd></div>
+          <div><dt>Role</dt><dd>—</dd></div>
+          <div><dt>Area</dt><dd>—</dd></div>
+          <div><dt>Employee ID</dt><dd>—</dd></div>
+        </dl>
+        <p class="muted">This is a placeholder. Your details will appear here after login, once the employee ID check is connected.</p>
+      </section>
+
+      <section class="section" aria-labelledby="reports-title">
+        <h2 id="reports-title">Your report links</h2>
+        <p class="lead">Your personal report links will appear here after login.</p>
+        <div class="grid grid-3">
+          <article class="card">
+            <h3>Sales report</h3>
+            <p>Your sales report link will appear here after login.</p>
+            <p class="muted">Available after login.</p>
+          </article>
+          <article class="card">
+            <h3>Visit report</h3>
+            <p>Your visit report link will appear here after login.</p>
+            <p class="muted">Available after login.</p>
+          </article>
+          <article class="card">
+            <h3>Stock report</h3>
+            <p>Your stock report link will appear here after login.</p>
+            <p class="muted">Available after login.</p>
+          </article>
+        </div>
+        <p><a class="btn btn-secondary" href="../">Back to login</a></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>P.T. Consumer Products Industries</strong> · Panna Trading · Est. 2014</p>
+      <p class="muted">A family-owned consumer goods company serving Bangladesh since 2014.</p>
+      <p><a href="../">Team login</a> · <a href="../portfolio/">Company portfolio</a></p>
+    </div>
+  </footer>
+</body>
+</html>
