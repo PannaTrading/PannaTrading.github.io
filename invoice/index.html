@@ -197,11 +197,9 @@ var isVisit=by('sale-type').value==='visite';
 by('visit-section').classList.toggle('hidden',!isVisit);
 by('products-section').classList.toggle('hidden',isVisit);
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
-by('visit-comment').required=isVisit;
 }
 function compressPhoto_(file){return new Promise(function(resolve,reject){
 if(!file)return resolve('');
-if(file.size>8*1024*1024)return reject(new Error('Photo is too large. Use a photo under 8 MB.'));
 var reader=new FileReader();
 reader.onload=function(){var img=new Image();img.onload=function(){
 var scale=Math.min(1,1280/Math.max(img.width,img.height));
