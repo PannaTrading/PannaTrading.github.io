@@ -301,12 +301,23 @@ if(!state.seller)return;
 by('prev-status').textContent='Loading...';
 apiPost({action:'latestInvoice',id:state.seller.id}).then(function(r){
 by('prev-status').textContent='';
-var inv=(r&&r.invoice)||(r&&r.rows&&r.rows[0])||r;
-if(!inv||(!inv.number&&!inv.invoiceNo&&!inv.items&&!inv.shop)){by('prev-status').textContent='No previous report yet.';return;}
-by('receipt-invoice-number').textContent=inv.number||inv.invoiceNo||'(visit logged)';
-by('receipt-date').textContent=inv.date||'';by('receipt-shop').textContent=inv.shop||'';
-by('receipt-keeper').textContent=inv.keeper||'';by('receipt-address').textContent=inv.address||'';
-by('receipt-phone').textContent=inv.phone||'';by('receipt-seller-name').textContent=inv.seller||inv.sellerName||state.seller.name||'';
+var inv=r;
+if(inv&&inv.invoice)inv=inv.invoice;
+else if(inv&&inv.latest)inv=inv.latest;
+else if(inv&&inv.latestInvoice)inv=inv.latestInvoice;
+else if(inv&&inv.data)inv=inv.data;
+else if(inv&&inv.rows)inv=inv.rows[0];
+if(Array.isArray(inv)){
+if(inv.length&&inv[0]&&typeof inv[0]==='object')inv=inv[0];
+else if(inv.length)inv={number:inv[0],date:inv[1],seller:inv[2],shop:inv[3],total:inv[4],pdfUrl:inv[5]};
+else inv=null;
+}
+if(!inv||(!inv.number&&!inv.invoiceNo&&!inv.invoiceNumber&&!inv.items&&!inv.lines&&!inv.shop&&!inv.shopName&&!inv.total&&!inv.grandTotal)){by('prev-status').textContent='No previous report yet.';return;}
+var items=inv.items||inv.lines||inv.products||[];
+by('receipt-invoice-number').textContent=inv.number||inv.invoiceNo||inv.invoiceNumber||'(visit logged)';
+by('receipt-date').textContent=inv.date||'';by('receipt-shop').textContent=inv.shop||inv.shopName||'';
+by('receipt-keeper').textContent=inv.keeper||inv.shopkeeper||'';by('receipt-address').textContent=inv.address||'';
+by('receipt-phone').textContent=inv.phone||inv.customerPhone||'';by('receipt-seller-name').textContent=inv.seller||inv.sellerName||state.seller.name||'';
 by('receipt-designation').textContent=inv.designation||state.seller.designation||'';by('receipt-seller-phone').textContent=inv.sellerPhone||'';
 by('receipt-sales-type').textContent=inv.salesType||'';by('receipt-delivery-location').textContent=inv.deliveryLocation||'';
 by('receipt-delivery-place').textContent=inv.deliveryPlace||'';
@@ -314,8 +325,8 @@ by('receipt-photo-row').classList.toggle('hidden',!inv.photoUrl);
 if(inv.photoUrl)by('receipt-photo-url').href=inv.photoUrl;
 by('receipt-comment-row').classList.toggle('hidden',!inv.comment);
 by('receipt-comment').textContent=inv.comment||'';
-by('receipt-items').innerHTML=(inv.items||[]).map(function(it){return '<tr><td>'+it.name+'</td><td>'+it.size+'</td><td>'+it.quantity+'</td><td>'+money_(it.rate)+'</td><td>'+money_(it.amount)+'</td></tr>';}).join('');
-by('receipt-total').textContent=money_(inv.total||0);
+by('receipt-items').innerHTML=items.map(function(it){return '<tr><td>'+(it.name||'')+'</td><td>'+(it.size||'')+'</td><td>'+(it.quantity||it.qty||'')+'</td><td>'+money_(it.rate||it.price||0)+'</td><td>'+money_(it.amount||0)+'</td></tr>';}).join('');
+by('receipt-total').textContent=money_(inv.total||inv.grandTotal||0);
 by('receipt-whatsapp').textContent='';
 by('receipt-seller-whatsapp').textContent='';
 by('receipt-pdf-status').textContent=inv.pdfUrl?'Saved as PDF in Drive.':'';
