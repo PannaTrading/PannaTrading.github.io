@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PTC Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #17283a; background: #f4f7fb; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(100% - 32px, 1100px); margin: 32px auto; }
+    section { margin-block: 24px; }
+    form, article, .table-wrap { padding: 16px; background: #fff; border: 1px solid #d6dfeb; border-radius: 12px; }
+    form { max-width: 420px; }
+    label { display: grid; gap: 4px; margin-block: 12px; }
+    input, button { font: inherit; padding: 10px; border: 1px solid #9babbe; border-radius: 6px; }
+    button { background: #134b91; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    a { color: #124783; overflow-wrap: anywhere; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 8px; border-bottom: 1px solid #e7edf5; }
+    th { background: #f4f7fb; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PTC Admin Dashboard</h1>
+  <form id="admin-login" method="post">
+    <label>Employee ID<input id="admin-id" inputmode="numeric" autocomplete="username" required></label>
+    <label>Password<input id="admin-password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="status" role="status"></p>
+  <button id="logout" type="button" hidden>Sign out</button>
+  <div id="dashboard" hidden></div>
+</main>
+<script>
+  const form = document.getElementById('admin-login');
+  const id = document.getElementById('admin-id');
+  const password = document.getElementById('admin-password');
+  const status = document.getElementById('status');
+  const submit = form.querySelector('button');
+  const logout = document.getElementById('logout');
+  const dashboard = document.getElementById('dashboard');
+  const messages = {
+    INVALID_LOGIN: 'Invalid Employee ID or password.',
+    PASSWORD_NOT_SET: 'Password not set. Ask the owner.',
+    TRY_LATER: 'Too many sign-in attempts. Try again later.',
+    UNAVAILABLE: 'Admin dashboard is temporarily unavailable.'
+  };
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function link(url, label = 'Open report') {
+    let target;
+    try { target = new URL(url); } catch { return element('span', 'Coming soon'); }
+    if (target.protocol !== 'https:') return element('span', 'Coming soon');
+    const anchor = element('a', label);
+    anchor.href = target.href;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    return anchor;
+  }
+
+  function cards(heading, links) {
+    const section = element('section');
+    section.append(element('h2', heading));
+    const grid = element('div');
+    grid.className = 'cards';
+    for (const item of links) {
+      const card = element('article');
+      card.append(element('h3', item.name), link(item.url));
+      grid.append(card);
+    }
+    section.append(links.length ? grid : element('p', 'Coming soon'));
+    return section;
+  }
+
+  function render(data) {
+    const content = document.createDocumentFragment();
+    content.append(element('h2', data.admin.name + ' · Admin'));
+    content.append(cards('Monthly reports' + (data.monthly ? ' · ' + data.monthly.month : ''), data.monthly?.links || []));
+    content.append(cards('Universal links', data.universalLinks));
+    for (const region of data.sections) {
+      const section = element('section');
+      section.append(element('h2', region.region));
+      const wrapper = element('div');
+      wrapper.className = 'table-wrap';
+      const table = element('table');
+      const header = table.createTHead().insertRow();
+      for (const label of ['Name', 'Employee ID', 'Role', 'Sales report']) {
+        const cell = element('th', label);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      const people = region.manager ? [region.manager, ...region.people] : region.people;
+      for (const person of people) {
+        const row = body.insertRow();
+        for (const value of [person.name, person.id, person.role]) row.insertCell().textContent = value;
+        row.insertCell().append(link(person.reportUrl, 'Open sales report'));
+      }
+      wrapper.append(table);
+      section.append(wrapper);
+      content.append(section);
+    }
+    dashboard.replaceChildren(content);
+    dashboard.hidden = false;
+    logout.hidden = false;
+    form.hidden = true;
+  }
+
+  function finish(result) {
+    submit.disabled = false;
+    if (!result.dashboard) {
+      status.textContent = messages[result.error] || messages.UNAVAILABLE;
+      return;
+    }
+    status.textContent = '';
+    render(result.dashboard);
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit.disabled = true;
+    status.textContent = 'Signing in…';
+    const value = password.value;
+    password.value = '';
+    google.script.run
+      .withSuccessHandler(finish)
+      .withFailureHandler(() => finish({ error: 'UNAVAILABLE' }))
+      .loadAdminDashboard(id.value, value);
+  });
+
+  logout.addEventListener('click', () => {
+    dashboard.replaceChildren();
+    dashboard.hidden = true;
+    logout.hidden = true;
+    form.reset();
+    form.hidden = false;
+    id.focus();
+  });
+</script>
+</body>
+</html>
