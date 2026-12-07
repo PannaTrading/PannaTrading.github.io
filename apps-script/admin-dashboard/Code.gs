@@ -70,11 +70,9 @@ function passwordMatches_(supplied, configured) {
 }
 
 function adminData_(props, admin) {
-  const rosterId = requiredProperty_(props, 'SALES_WORKBOOK_ID');
   const workId = requiredProperty_(props, 'WORKING_WORKBOOK_ID');
-  const reports = JSON.parse(requiredProperty_(props, 'SALES_REPORT_SHEET_IDS'));
   const monthly = monthlyReports_(requiredProperty_(props, 'MONTHLY_PARENT_FOLDER_ID'));
-  const sections = rosterSections_(sheetValues_(rosterId, "'Sales Data'!A1:F"), reports);
+  const sections = hierarchySections_(sheetValues_(workId, "'Hierarchy'!A:F"));
   for (const section of sections) {
     if (!section.manager) continue;
     const ownReport = monthly?.links.find(link => link.kind === section.region);
@@ -89,39 +87,38 @@ function adminData_(props, admin) {
   };
 }
 
-function rosterSections_(rows, reports) {
-  const headers = rows.findIndex(row => key_(row[0]) === 'ID' && key_(row[5]) === 'DESIGNATION');
-  if (headers < 0) throw new Error('Sales Data headers missing');
-  const sections = [];
-  let people = new Map();
-  for (const row of rows.slice(headers + 1)) {
-    const id = String(row[0] ?? '').trim();
-    const rawRole = key_(row[5]);
-    const role = rawRole === 'TSO' ? 'TSM' : rawRole;
-    if (!/^\d+$/.test(id) || !['SR', 'TSM', 'RSM', 'ASM'].includes(role)) continue;
-
-    const nameCell = role === 'SR' ? 3 : role === 'TSM' ? 2 : 1;
-    const person = { id, name: String(row[nameCell] ?? '').trim(), role, reportUrl: salesLink_(reports, id) };
-    if (role === 'ASM') {
-      const region = key_(row[3]);
-      if (!['NORTHAREA', 'SOUTHAREA'].includes(region)) throw new Error('ASM area is unrecognized');
-      const area = region === 'NORTHAREA' ? 'North' : 'South';
-      if (sections.some(section => section.region === area)) throw new Error('Duplicate ASM area');
-      sections.push({ region: area, manager: person, people: Array.from(people.values()) });
-      people = new Map();
-    } else {
-      people.set(id, person);
-    }
+function hierarchySections_(rows) {
+  const expected = ['ID', 'NAME', 'ROLE', 'AREA', 'PARENTID', 'SHEETID'];
+  if (JSON.stringify(rows[0]?.map(key_)) !== JSON.stringify(expected)) {
+    throw new Error('Hierarchy headers missing');
   }
-  if (people.size) sections.push({ region: 'Unassigned', manager: null, people: Array.from(people.values()) });
-  return sections;
-}
+  const people = new Map();
+  for (const row of rows.slice(1)) {
+    const [id, name, role, region, parentId = '', sheetId = ''] = row;
+    if (!id || !name || people.has(id) || !['North', 'South'].includes(region)
+        || !['ASM', 'RSM', 'TSO', 'SR'].includes(role)) {
+      throw new Error('Invalid hierarchy row');
+    }
+    const reportUrl = /^[\w-]{20,}$/.test(sheetId)
+      ? 'https://docs.google.com/spreadsheets/d/' + sheetId + '/edit'
+      : '';
+    people.set(id, { id, name, role, region, parentId, reportUrl });
+  }
 
-function salesLink_(reports, id) {
-  const fileId = Object.prototype.hasOwnProperty.call(reports, id) ? reports[id] : '';
-  return typeof fileId === 'string' && /^[\w-]{20,}$/.test(fileId)
-    ? 'https://docs.google.com/spreadsheets/d/' + fileId + '/edit'
-    : '';
+  return ['North', 'South'].map(region => {
+    const group = Array.from(people.values()).filter(person => person.region === region);
+    const managers = group.filter(person => person.role === 'ASM');
+    if (managers.length !== 1 || managers[0].parentId) throw new Error('Expected one ASM per area');
+    const parentRoles = { RSM: 'ASM', TSO: 'RSM', SR: 'TSO' };
+    const staff = group.filter(person => person.role !== 'ASM');
+    for (const person of staff) {
+      const parent = people.get(person.parentId);
+      if (parent?.role !== parentRoles[person.role] || parent?.region !== region) {
+        throw new Error('Invalid hierarchy parent');
+      }
+    }
+    return { region, manager: managers[0], people: staff };
+  });
 }
 
 function monthKey_(name) {
