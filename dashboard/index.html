@@ -159,6 +159,7 @@
         document.getElementById('dealer-name').textContent = person.dealer;
         document.getElementById('dealer-id').textContent = person.dealerId || '';
         document.getElementById('dealer-section').hidden = false;
+      }
       var team = (person.team && person.team.length) ? person.team : (person.tsms || []);
         if (team.length) {
           var list = document.getElementById('tsm-list');
