@@ -29,7 +29,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .profile{font-weight:700}
 .profile small{display:block;color:var(--muted);font-weight:600}
 .small-link{font-size:13px;font-weight:700;color:var(--brand);text-decoration:underline;cursor:pointer;background:none;border:0;padding:4px 2px}
-.small-note{font-size:12px;color:var(--muted);font-weight:600;min-height:1.2em;margin:2px 0 0;text-align:right}
+.small-note{font-size:12px;color:var(--muted);font-weight:600;min-height:1.2em;margin:2px 0 0;text-align:right}.success-message{background:#e6f4ea;color:#137333;font-weight:800;padding:12px 14px;border:1px solid #a8dab5;border-radius:12px;margin:0 0 14px}.logout-link{font-size:12px;color:var(--muted);display:block;margin:2px 0 0 auto;text-align:right}
 .back-btn{padding:8px 14px;font-size:13px}
 .sale-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -74,7 +74,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <section id="app" class="hidden">
 <div class="topbar card">
 <div class="profile" id="profile"></div>
-<div><button class="small-link" id="prev-report" type="button">Previous report</button><p id="prev-status" class="small-note"></p></div>
+<div><button class="small-link" id="prev-report" type="button">Previous report</button><button class="small-link logout-link" id="logout-btn" type="button">Logout</button><p id="prev-status" class="small-note"></p></div>
 </div>
 <form id="sale" class="card" autocomplete="off">
 <div class="sale-toolbar">
@@ -113,7 +113,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 </form>
 <section id="receipt" class="card receipt hidden">
 <div class="receipt-header"><div class="company-name">P.T. Consumer Products Industries</div><div class="company-address">9 DIT, Rajuk Avenue, Ali Bhaban (4th Floor), Motijheel, Dhaka, Bangladesh</div><div class="company-phone">Phone: +880 222 3390 419</div></div>
-<h2>Invoice</h2>
+<h2>Invoice</h2><div id="success-message" class="success-message hidden" role="status" aria-live="polite"></div>
 <div class="meta">
 <div><span>Invoice No</span><strong id="receipt-invoice-number"></strong></div>
 <div><span>Date</span><strong id="receipt-date"></strong></div>
@@ -162,7 +162,7 @@ var IDLE_MS=5*60*1000;
 var idleTimer=null;
 function by(id){return document.getElementById(id);}
 function money_(n){return new Intl.NumberFormat('en-BD',{style:'currency',currency:'BDT',maximumFractionDigits:0}).format(n||0);}
-var state={seller:null,products:[],dealers:[],photoData:'',adminPage:1,reportReturn:null};
+var state={seller:null,products:[],dealers:[],photoData:'',adminPage:1,reportReturn:null};var lastSubmitFingerprint=null,lastSubmitRequestId=null;
 function apiPost(body){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){if(!d.ok)throw new Error(d.error||'Request failed.');return d.result;});}
 function uuid_(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();var h='0123456789abcdef';function s(n){var r='';for(var i=0;i<n;i++)r+=h[Math.floor(Math.random()*16)];return r;}return s(8)+'-'+s(4)+'-4'+s(3)+'-'+s(4)+'-'+s(12);}
 function loadSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
@@ -264,10 +264,10 @@ var rt=Number(row.querySelector('[name=rate]').value||0);
 items.push({sku:sku,name:p.name||'',size:p.size||'',unit:p.unit||'',quantity:q,rate:rt,amount:Number(row.querySelector('[name=amount]').value||0),ratePaisa:Math.round(rt*100)});
 });
 }
-var payload={requestId:uuid_(),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};
-var btn=by('save-sale');btn.disabled=true;by('sale-status').textContent='Saving...';
+var fp=JSON.stringify([by('sale-type').value,loc,place,by('shop').value,by('keeper').value,by('address').value,by('phone').value,by('visit-comment').value,items]);var payload={requestId:(fp===lastSubmitFingerprint&&lastSubmitRequestId)?lastSubmitRequestId:uuid_(),salesType:by('sale-type').value,deliveryLocation:loc,deliveryPlace:place,shop:by('shop').value,keeper:by('keeper').value,address:by('address').value,phone:by('phone').value,whatsapp:by('whatsapp').checked,comment:by('visit-comment').value,photoData:state.photoData||'',items:items};lastSubmitFingerprint=fp;lastSubmitRequestId=payload.requestId;
+var btn=by('save-sale');var btnLabel=btn.textContent;btn.disabled=true;btn.textContent='Submitting...';by('sale-status').textContent='Saving...';
 apiPost({action:'createInvoice',id:state.seller.id,input:payload}).then(function(r){
-btn.disabled=false;by('sale-status').textContent='Saved.';
+btn.disabled=false;btn.textContent=btnLabel;by('sale-status').textContent='Saved.';var sm=by('success-message');if(sm){sm.classList.remove('hidden');sm.textContent=r.duplicate?('Invoice '+(r.number||'')+' was already created — no duplicate was created. Total: '+money_(r.total||0)+'.'):(r.visit?'Visit logged successfully.':'Invoice '+(r.number||'')+' created successfully. Total: '+money_(r.total||0)+'.');}
 by('receipt-invoice-number').textContent=r.number||'(visit logged)';
 by('receipt-date').textContent=r.date||'';by('receipt-shop').textContent=r.shop||'';
 by('receipt-keeper').textContent=r.keeper||'';by('receipt-address').textContent=r.address||'';
@@ -285,20 +285,20 @@ by('receipt-whatsapp').textContent=r.whatsapp&&r.whatsapp!=='skip'?('WhatsApp: '
 by('receipt-seller-whatsapp').textContent=r.sellerWhatsapp&&r.sellerWhatsapp!=='skip'?('Seller WhatsApp: '+r.sellerWhatsapp):'';
 by('receipt-pdf-status').textContent=r.archived?'Saved as PDF in Drive.':(r.visit?'Visit saved.':'PDF was not saved.');
 by('sale').classList.add('hidden');by('receipt').classList.remove('hidden');window.scrollTo(0,0);
-}).catch(function(e){btn.disabled=false;by('sale-status').textContent=e.message;});
+}).catch(function(e){btn.disabled=false;btn.textContent=btnLabel;by('sale-status').textContent=e.message;});
 });
 by('print-receipt').addEventListener('click',function(){window.print();});
 by('new-invoice').addEventListener('click',function(){
-by('sale').reset();state.photoData='';by('photo-name').textContent='No photo selected';by('photo-preview').classList.add('hidden');
+by('sale').reset();state.photoData='';lastSubmitFingerprint=null;lastSubmitRequestId=null;by('photo-name').textContent='No photo selected';by('photo-preview').classList.add('hidden');
 by('items').innerHTML='';addItemRow();deliveryChanged();saleTypeChanged();by('sale-status').textContent='';
 by('receipt').classList.add('hidden');by('sale').classList.remove('hidden');
 });
 by('receipt-back').addEventListener('click',function(){
 by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');by('sale').classList.remove('hidden');window.scrollTo(0,0);
 });
-by('prev-report').addEventListener('click',function(){
+by('logout-btn').addEventListener('click',logout);by('prev-report').addEventListener('click',function(){
 if(!state.seller)return;
-by('prev-status').textContent='Loading...';
+by('prev-status').textContent='Loading...';var sm0=by('success-message');if(sm0)sm0.classList.add('hidden');
 apiPost({action:'latestInvoice',id:state.seller.id}).then(function(r){
 by('prev-status').textContent='';
 var inv=r;
