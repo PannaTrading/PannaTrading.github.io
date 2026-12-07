@@ -18,6 +18,8 @@
     .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
     .table-wrap { overflow-x: auto; }
+    .dashboard-search { max-width: 36rem; margin-block: 16px; }
+    .dashboard-search input { width: 100%; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th, td { padding: 8px; border-bottom: 1px solid #e7edf5; }
     th { background: #f4f7fb; }
@@ -32,6 +34,12 @@
     <button type="submit">Sign in</button>
   </form>
   <p id="status" role="status"></p>
+  <div class="dashboard-search" id="dashboard-search" hidden>
+    <label for="search-dashboard">Search dashboard
+      <input id="search-dashboard" type="search" placeholder="Search name, ID, or report…">
+    </label>
+    <p id="search-empty" role="status" hidden>No matching results.</p>
+  </div>
   <button id="logout" type="button" hidden>Sign out</button>
   <div id="dashboard" hidden></div>
 </main>
@@ -43,6 +51,11 @@
   const submit = form.querySelector('button');
   const logout = document.getElementById('logout');
   const dashboard = document.getElementById('dashboard');
+  const search = document.getElementById('search-dashboard');
+  const searchControls = document.getElementById('dashboard-search');
+  const searchEmpty = document.getElementById('search-empty');
+  const normalize = value => value.normalize('NFKC').toLowerCase();
+  let searchGroups = [];
   const messages = {
     INVALID_LOGIN: 'Invalid Employee ID or password.',
     PASSWORD_NOT_SET: 'Password not set. Ask the owner.',
@@ -69,11 +82,13 @@
 
   function cards(heading, links) {
     const section = element('section');
+    section.dataset.searchGroup = '';
     section.append(element('h2', heading));
     const grid = element('div');
     grid.className = 'cards';
     for (const item of links) {
       const card = element('article');
+      card.dataset.searchText = heading + ' ' + item.name;
       card.append(element('h3', item.name), link(item.url));
       grid.append(card);
     }
@@ -88,6 +103,7 @@
     content.append(cards('Universal links', data.universalLinks));
     for (const region of data.sections) {
       const section = element('section');
+      section.dataset.searchGroup = '';
       section.append(element('h2', region.region));
       const wrapper = element('div');
       wrapper.className = 'table-wrap';
@@ -102,6 +118,7 @@
       const people = region.manager ? [region.manager, ...region.people] : region.people;
       for (const person of people) {
         const row = body.insertRow();
+        row.dataset.searchText = [person.name, person.id, person.role, region.region, 'Sales report'].join(' ');
         for (const value of [person.name, person.id, person.role]) row.insertCell().textContent = value;
         row.insertCell().append(link(person.reportUrl, 'Open sales report'));
       }
@@ -110,6 +127,15 @@
       content.append(section);
     }
     dashboard.replaceChildren(content);
+    searchGroups = Array.from(dashboard.querySelectorAll('[data-search-group]'), section => ({
+      section,
+      entries: Array.from(section.querySelectorAll('[data-search-text]'), node => ({
+        node, text: normalize(node.dataset.searchText)
+      }))
+    }));
+    search.value = '';
+    searchEmpty.hidden = true;
+    searchControls.hidden = false;
     dashboard.hidden = false;
     logout.hidden = false;
     form.hidden = true;
@@ -137,7 +163,26 @@
       .loadAdminDashboard(id.value, value);
   });
 
+  search.addEventListener('input', () => {
+    const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    let hasMatch = false;
+    for (const { section, entries } of searchGroups) {
+      let matched = false;
+      for (const { node, text } of entries) {
+        node.hidden = !terms.every(term => text.includes(term));
+        matched ||= !node.hidden;
+      }
+      section.hidden = terms.length > 0 && !matched;
+      hasMatch ||= matched;
+    }
+    searchEmpty.hidden = hasMatch || !terms.length;
+  });
+
   logout.addEventListener('click', () => {
+    searchGroups = [];
+    search.value = '';
+    searchControls.hidden = true;
+    searchEmpty.hidden = true;
     dashboard.replaceChildren();
     dashboard.hidden = true;
     logout.hidden = true;

@@ -40,6 +40,15 @@
     .dashboard-tsms ul { margin: 0; padding-left: 1.25rem; }
     .dashboard-tsms li { padding: .25rem 0; }
     .dashboard-dealer { margin-top: 2rem; }
+    .dashboard-search { max-width: 36rem; margin-bottom: 1.5rem; }
+    .dashboard-search label { display: block; margin-bottom: .35rem; font-weight: 600; }
+    .dashboard-search input {
+      width: 100%;
+      padding: .65rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      font: inherit;
+    }
     @media (max-width: 640px) {
       .dashboard-reports .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .dashboard-links .grid { grid-template-columns: 1fr; }
@@ -65,6 +74,11 @@
 
   <main class="section">
     <div class="wrap">
+      <div class="dashboard-search" id="dashboard-search" hidden>
+        <label for="search-dashboard">Search dashboard</label>
+        <input id="search-dashboard" type="search" placeholder="Search name, ID, or report…">
+        <p id="search-empty" role="status" hidden>No matching results.</p>
+      </div>
       <section aria-labelledby="profile-title">
         <h1 id="profile-title">Your profile</h1>
         <dl class="card dashboard-profile">
@@ -164,7 +178,45 @@
         });
         document.getElementById('links-section').hidden = false;
       }
+      enableDashboardSearch(person);
     })();
+
+    function enableDashboardSearch(person) {
+      const input = document.getElementById('search-dashboard');
+      const empty = document.getElementById('search-empty');
+      const normalize = value => value.normalize('NFKC').toLowerCase();
+      const groups = [
+        ['.dashboard-reports', '.card', [person.name, person.id, person.area, person.region].join(' ')],
+        ['#links-section', '.card', 'Universal links'],
+        ['#tsm-section', '#tsm-list li', [person.area, person.region, 'TSM TSO'].join(' ')],
+        ['#dealer-section', '.card', [person.area, person.region, 'dealer'].join(' ')]
+      ].map(([selector, items, context]) => {
+        const section = document.querySelector(selector);
+        if (!section || section.hidden) return null;
+        return {
+          section,
+          entries: Array.from(section.querySelectorAll(items), node => ({
+            node, text: normalize(node.textContent + ' ' + context)
+          }))
+        };
+      }).filter(group => group && group.entries.length);
+
+      input.addEventListener('input', () => {
+        const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+        let hasMatch = false;
+        for (const { section, entries } of groups) {
+          let matched = false;
+          for (const { node, text } of entries) {
+            node.hidden = !terms.every(term => text.includes(term));
+            matched ||= !node.hidden;
+          }
+          section.hidden = !matched;
+          hasMatch ||= matched;
+        }
+        empty.hidden = hasMatch || !terms.length;
+      });
+      document.getElementById('dashboard-search').hidden = false;
+    }
     document.querySelectorAll('.dashboard-reports a[aria-disabled="true"]').forEach(function (link) {
       link.addEventListener('click', function (event) { event.preventDefault(); });
     });
