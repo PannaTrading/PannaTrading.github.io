@@ -41,6 +41,9 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .order-summary .total{font-size:20px;font-weight:800}
 .photo-field{display:grid;gap:8px}
 .photo-field img{max-width:220px;border-radius:12px;border:1px solid var(--line)}
+.receipt-header{text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--brand)}
+.receipt-header .company-name{font-size:22px;font-weight:800;color:var(--brand-2);line-height:1.2}
+.receipt-header .company-address,.receipt-header .company-phone{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
 .receipt h2{margin:0}
 .receipt .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:16px 0}
 .receipt .meta div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
@@ -54,7 +57,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .admin-table th,.admin-table td{border:1px solid var(--line);padding:8px;text-align:left}
 .pager{display:flex;gap:10px;align-items:center;margin-top:12px}
 @media(max-width:640px){.sale-toolbar,.grid,.admin-row{grid-template-columns:1fr}.item{grid-template-columns:1fr 1fr}.item .remove{grid-column:1/-1}.wrap{padding:18px 12px 40px}.card{padding:18px}}
-@media print{body{background:#fff}.wrap{max-width:760px}.topbar,.receipt-actions,#login,#app form,#admin-report{display:none!important}.card{box-shadow:none;border:0}}
+@media print{@page{size:A4 portrait;margin:12mm}body{background:#fff;color:#000}.wrap{max-width:100%;padding:0}.topbar,.receipt-actions,#login,#app form,#admin-report{display:none!important}.card{box-shadow:none;border:0;border-radius:0;padding:0}#receipt{display:block!important}.receipt{font-size:12px}.receipt-header{margin-bottom:10px;padding-bottom:8px}.company-name{font-size:20px}.receipt .meta{grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0}.receipt table{width:100%;font-size:11px;margin:10px 0}.receipt th,.receipt td{padding:6px}.receipt tr{page-break-inside:avoid}.receipt .grand{font-size:16px}}
 </style>
 </head>
 <body>
@@ -109,6 +112,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <p id="sale-status" class="status" role="status"></p>
 </form>
 <section id="receipt" class="card receipt hidden">
+<div class="receipt-header"><div class="company-name">P.T. Consumer Products Industries</div><div class="company-address">9 DIT, Rajuk Avenue, Ali Bhaban (4th Floor), Motijheel, Dhaka, Bangladesh</div><div class="company-phone">Phone: +880 222 3390 419</div></div>
 <h2>Invoice</h2>
 <div class="meta">
 <div><span>Invoice No</span><strong id="receipt-invoice-number"></strong></div>
@@ -133,6 +137,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <p id="receipt-pdf-status" class="status"></p>
 <div class="receipt-actions">
 <button class="btn-primary" id="print-receipt" type="button">Print receipt</button>
+<button class="ghost" id="receipt-back" type="button">&larr; Back</button>
 <button class="ghost" id="new-invoice" type="button">New invoice</button>
 </div>
 </section>
@@ -288,18 +293,34 @@ by('sale').reset();state.photoData='';by('photo-name').textContent='No photo sel
 by('items').innerHTML='';addItemRow();deliveryChanged();saleTypeChanged();by('sale-status').textContent='';
 by('receipt').classList.add('hidden');by('sale').classList.remove('hidden');
 });
+by('receipt-back').addEventListener('click',function(){
+by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');by('sale').classList.remove('hidden');window.scrollTo(0,0);
+});
 by('prev-report').addEventListener('click',function(){
 if(!state.seller)return;
 by('prev-status').textContent='Loading...';
-apiPost({action:'adminReport',id:state.seller.id,from:'',to:'',page:1}).then(function(r){
+apiPost({action:'latestInvoice',id:state.seller.id}).then(function(r){
 by('prev-status').textContent='';
-var row=(r.rows||[])[0];
-if(!row){by('prev-status').textContent='No previous report yet.';return;}
-by('report-note').textContent='Latest invoice: '+row.number;
-by('admin-rows').innerHTML='<tr><td>'+(row.pdfUrl?'<a href="'+row.pdfUrl+'" target="_blank" rel="noopener">'+row.number+'</a>':row.number)+'</td><td>'+row.date+'</td><td>'+row.seller+'</td><td>'+row.shop+'</td><td>'+money_(row.total)+'</td></tr>';
-by('admin-page-label').textContent='Page 1 of '+r.pages;
+var inv=(r&&r.invoice)||(r&&r.rows&&r.rows[0])||r;
+if(!inv||(!inv.number&&!inv.invoiceNo&&!inv.items&&!inv.shop)){by('prev-status').textContent='No previous report yet.';return;}
+by('receipt-invoice-number').textContent=inv.number||inv.invoiceNo||'(visit logged)';
+by('receipt-date').textContent=inv.date||'';by('receipt-shop').textContent=inv.shop||'';
+by('receipt-keeper').textContent=inv.keeper||'';by('receipt-address').textContent=inv.address||'';
+by('receipt-phone').textContent=inv.phone||'';by('receipt-seller-name').textContent=inv.seller||inv.sellerName||state.seller.name||'';
+by('receipt-designation').textContent=inv.designation||state.seller.designation||'';by('receipt-seller-phone').textContent=inv.sellerPhone||'';
+by('receipt-sales-type').textContent=inv.salesType||'';by('receipt-delivery-location').textContent=inv.deliveryLocation||'';
+by('receipt-delivery-place').textContent=inv.deliveryPlace||'';
+by('receipt-photo-row').classList.toggle('hidden',!inv.photoUrl);
+if(inv.photoUrl)by('receipt-photo-url').href=inv.photoUrl;
+by('receipt-comment-row').classList.toggle('hidden',!inv.comment);
+by('receipt-comment').textContent=inv.comment||'';
+by('receipt-items').innerHTML=(inv.items||[]).map(function(it){return '<tr><td>'+it.name+'</td><td>'+it.size+'</td><td>'+it.quantity+'</td><td>'+money_(it.rate)+'</td><td>'+money_(it.amount)+'</td></tr>';}).join('');
+by('receipt-total').textContent=money_(inv.total||0);
+by('receipt-whatsapp').textContent='';
+by('receipt-seller-whatsapp').textContent='';
+by('receipt-pdf-status').textContent=inv.pdfUrl?'Saved as PDF in Drive.':'';
 state.reportReturn={saleHidden:by('sale').classList.contains('hidden'),receiptHidden:by('receipt').classList.contains('hidden')};
-by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.remove('hidden');
+by('sale').classList.add('hidden');by('admin-report').classList.add('hidden');by('receipt').classList.remove('hidden');window.scrollTo(0,0);
 }).catch(function(e){by('prev-status').textContent=e.message;});
 });
 by('report-back').addEventListener('click',function(){
