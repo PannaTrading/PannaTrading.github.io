@@ -114,7 +114,7 @@
           <article class="card">
             <h3>Sales</h3>
             <p>Your sales report.</p>
-            <a href="#" aria-disabled="true" aria-label="Sales report coming soon">Coming soon</a>
+            <a id="sales-report-link" href="#" aria-disabled="true" aria-label="Sales report coming soon">Coming soon</a>
           </article>
           <article class="card">
             <h3>Visit</h3>
@@ -145,22 +145,44 @@
       document.getElementById('profile-name').textContent = person.name || '';
       document.getElementById('profile-role').textContent = person.role || '';
       document.getElementById('profile-area').textContent = person.area || '';
-      document.getElementById('profile-id').textContent = person.id || '';
+            document.getElementById('profile-id').textContent = person.id || '';
+      if (person.salesLink) {
+        var salesLink = document.getElementById('sales-report-link');
+        salesLink.href = person.salesLink;
+        salesLink.target = '_blank';
+        salesLink.rel = 'noopener';
+        salesLink.removeAttribute('aria-disabled');
+        salesLink.removeAttribute('aria-label');
+        salesLink.textContent = 'Open sales report';
+      }
       if (person.role === 'SR' && person.dealer) {
         document.getElementById('dealer-name').textContent = person.dealer;
         document.getElementById('dealer-id').textContent = person.dealerId || '';
         document.getElementById('dealer-section').hidden = false;
-      }
-      if (person.role === 'RSM' && person.tsms && person.tsms.length) {
-        var list = document.getElementById('tsm-list');
-        person.tsms.forEach(function (tsm) {
-          var item = document.createElement('li');
-          item.textContent = (tsm.name ? tsm.name + ' (' + tsm.id + ')' : tsm.id);
-          list.appendChild(item);
-        });
-        document.getElementById('tsm-section').hidden = false;
-      }
-      if (person.links && person.links.length) {
+      var team = (person.team && person.team.length) ? person.team : (person.tsms || []);
+        if (team.length) {
+          var list = document.getElementById('tsm-list');
+          if (person.team && person.team.length) {
+            document.getElementById('tsm-title').textContent = 'Your team';
+          }
+          team.forEach(function (member) {
+            var item = document.createElement('li');
+            var label = (member.name ? member.name + ' (' + member.id + ')' : member.id) + (member.role ? ' - ' + member.role : '');
+            if (member.salesLink) {
+              var anchor = document.createElement('a');
+              anchor.href = member.salesLink;
+              anchor.target = '_blank';
+              anchor.rel = 'noopener';
+              anchor.textContent = label;
+              item.appendChild(anchor);
+            } else {
+              item.textContent = label;
+            }
+            list.appendChild(item);
+          });
+          document.getElementById('tsm-section').hidden = false;
+        }
+            if (person.links && person.links.length) {
         var grid = document.getElementById('links-grid');
         person.links.forEach(function (link) {
           var card = document.createElement('article');
