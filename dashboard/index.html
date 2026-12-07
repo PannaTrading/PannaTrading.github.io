@@ -25,8 +25,19 @@
     .dashboard-profile > div:last-child { border-bottom: 0; }
     .dashboard-profile dt { color: var(--muted); }
     .dashboard-profile dd { margin: 0; font-weight: 600; text-align: right; }
+    .dashboard-search { max-width: 36rem; margin-bottom: 1.5rem; }
+    .dashboard-search label { display: block; margin-bottom: .35rem; font-weight: 600; }
+    .dashboard-search input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font: inherit;
+    }
+    .dashboard-search input:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
     .dashboard-reports { margin-top: 2rem; }
-    .dashboard-reports .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dashboard-reports.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .dashboard-reports a[aria-disabled] {
       display: inline-block;
       margin-top: .75rem;
@@ -34,143 +45,130 @@
       cursor: default;
     }
     .dashboard-links { margin-top: 2rem; }
-    .dashboard-links .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dashboard-links a { display: inline-block; margin-top: .75rem; font-weight: 600; }
-    .dashboard-tsms { margin-top: 2rem; }
-    .dashboard-tsms ul { margin: 0; padding-left: 1.25rem; }
-    .dashboard-tsms li { padding: .25rem 0; }
-    .dashboard-dealer { margin-top: 2rem; }
+    .dashboard-links .card p { margin: .35rem 0 0; color: var(--muted); }
+    .dashboard-links .card a { display: inline-block; margin-top: .75rem; }
+    .dashboard-tsm { margin-top: 2rem; }
+    .dashboard-tsm ul { margin: .75rem 0 0; padding-left: 1.25rem; }
+    .dashboard-tsm li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+    .dashboard-tsm li:last-child { border-bottom: 0; }
     @media (max-width: 640px) {
-      .dashboard-reports .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .dashboard-links .grid { grid-template-columns: 1fr; }
+      .dashboard-reports.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="../">
-        <span class="brand-mark"><img src="../portfolio/logo.png" alt="P.T. Consumer Products Industries logo"></span>
-        <span class="brand-text">
-          <strong>P.T. Consumer Products Industries</strong>
-          <small>Panna Trading · Est. 2014</small>
-        </span>
-      </a>
-      <nav class="main-nav" aria-label="Main">
-        <a href="../">Login</a>
+    <div class="container nav-wrap">
+      <a class="brand" href="../">P.T. Consumer Products Industries</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../">Home</a>
         <a href="../portfolio/">Portfolio</a>
+        <a href="./" aria-current="page">Dashboard</a>
+        <button id="logout-btn" type="button">Log out</button>
       </nav>
     </div>
   </header>
-
-  <main class="section">
-    <div class="wrap">
-      <section aria-labelledby="profile-title">
-        <h1 id="profile-title">Your profile</h1>
-        <dl class="card dashboard-profile">
-          <div><dt>Name</dt><dd id="profile-name">&mdash;</dd></div>
-          <div><dt>Role</dt><dd id="profile-role">&mdash;</dd></div>
-          <div><dt>Area</dt><dd id="profile-area">&mdash;</dd></div>
-          <div><dt>Employee ID</dt><dd id="profile-id">&mdash;</dd></div>
-        </dl>
-      </section>
-
-      <section class="dashboard-dealer" id="dealer-section" aria-labelledby="dealer-title" hidden>
-        <h2 id="dealer-title">Your dealer</h2>
-        <dl class="card dashboard-profile">
-          <div><dt>Dealer</dt><dd id="dealer-name">&mdash;</dd></div>
-          <div><dt>Dealer ID</dt><dd id="dealer-id">&mdash;</dd></div>
-        </dl>
-      </section>
-
-      <section class="dashboard-tsms" id="tsm-section" aria-labelledby="tsm-title" hidden>
-        <h2 id="tsm-title">Your TSMs</h2>
-        <ul class="card" id="tsm-list"></ul>
-      </section>
-
-      <section class="dashboard-links" id="links-section" aria-labelledby="links-title" hidden>
-        <h2 id="links-title">Universal links</h2>
-        <div class="grid" id="links-grid"></div>
-      </section>
-
-      <section class="dashboard-reports" aria-labelledby="reports-title">
-        <h2 id="reports-title">Your report links</h2>
-        <div class="grid">
-          <article class="card">
-            <h3>Sales</h3>
-            <p>Your sales report.</p>
-            <a href="#" aria-disabled="true" aria-label="Sales report coming soon">Coming soon</a>
-          </article>
-          <article class="card">
-            <h3>Visit</h3>
-            <p>Your visit report.</p>
-            <a href="#" aria-disabled="true" aria-label="Visit report coming soon">Coming soon</a>
-          </article>
-          <article class="card">
-            <h3>Stock</h3>
-            <p>Your stock report.</p>
-            <a href="#" aria-disabled="true" aria-label="Stock report coming soon">Coming soon</a>
-          </article>
-        </div>
-      </section>
-      <p><a class="btn btn-primary" href="../">Back to login</a></p>
+  <main class="container">
+    <h1>Team Dashboard</h1>
+    <p class="lead">Your reports and links, in one place.</p>
+    <section class="card dashboard-profile" aria-label="Your profile">
+      <dl class="dashboard-profile">
+        <div><dt>Name</dt><dd id="profile-name">—</dd></div>
+        <div><dt>ID</dt><dd id="profile-id">—</dd></div>
+        <div><dt>Designation</dt><dd id="profile-designation">—</dd></div>
+        <div><dt>Role</dt><dd id="profile-role">—</dd></div>
+        <div><dt>Area</dt><dd id="profile-area">—</dd></div>
+      </dl>
+    </section>
+    <div class="dashboard-search">
+      <label for="dashboard-search-input">Search</label>
+      <input id="dashboard-search-input" type="search" placeholder="Search name, ID, or report…">
     </div>
+    <section id="dealer-section" class="card dashboard-links" hidden>
+      <h2>Dealer Tracker</h2>
+      <p>Open the dealer tracker to view and manage your dealers.</p>
+      <a class="btn" href="../dealer-tracker/">Open Dealer Tracker</a>
+    </section>
+    <section id="tsm-section" class="card dashboard-tsm" hidden>
+      <h2>Your TSMs</h2>
+      <p>Your TSM list, from your assigned area.</p>
+      <ul id="tsm-list"></ul>
+    </section>
+    <section class="dashboard-links">
+      <h2>Universal links</h2>
+      <div id="links-grid" class="grid"></div>
+    </section>
+    <section class="dashboard-reports">
+      <h2>Reports</h2>
+      <div class="grid dashboard-reports">
+        <article class="card">
+          <h3>Sales Report</h3>
+          <p>Monthly sales by product and area.</p>
+          <a href="#" aria-disabled="true">Coming soon</a>
+        </article>
+        <article class="card">
+          <h3>Visit Report</h3>
+          <p>Submit your daily market visit report.</p>
+          <a class="btn" href="../invoice/">Open Visit Report</a>
+        </article>
+        <article class="card">
+          <h3>Stock Report</h3>
+          <p>Check current stock before your visits.</p>
+          <a class="btn" href="../dealer-tracker/stock.html">Open Stock Report</a>
+        </article>
+      </div>
+    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p><strong>P.T. Consumer Products Industries</strong> · Panna Trading · Est. 2014</p>
-      <p><a href="../">Team login</a> · <a href="../portfolio/">Company portfolio</a></p>
-    </div>
-  </footer>
   <script>
-    (function () {
-      var person = null;
-      try { person = JSON.parse(sessionStorage.getItem('ptc-person') || 'null'); } catch (err) { person = null; }
-      if (!person || !person.ok) { window.location.href = '/'; return; }
-      document.getElementById('profile-name').textContent = person.name || '';
-      document.getElementById('profile-role').textContent = person.role || '';
-      document.getElementById('profile-area').textContent = person.area || '';
-      document.getElementById('profile-id').textContent = person.id || '';
-      if (person.role === 'SR' && person.dealer) {
-        document.getElementById('dealer-name').textContent = person.dealer;
-        document.getElementById('dealer-id').textContent = person.dealerId || '';
-        document.getElementById('dealer-section').hidden = false;
-      }
-      if (person.role === 'RSM' && person.tsms && person.tsms.length) {
-        var list = document.getElementById('tsm-list');
-        person.tsms.forEach(function (tsm) {
-          var item = document.createElement('li');
-          item.textContent = (tsm.name ? tsm.name + ' (' + tsm.id + ')' : tsm.id);
-          list.appendChild(item);
-        });
-        document.getElementById('tsm-section').hidden = false;
-      }
-      if (person.links && person.links.length) {
-        var grid = document.getElementById('links-grid');
-        person.links.forEach(function (link) {
-          var card = document.createElement('article');
-          card.className = 'card';
-          var heading = document.createElement('h3');
-          heading.textContent = link.name;
-          var anchor = document.createElement('a');
-          anchor.href = link.link;
-          anchor.target = '_blank';
-          anchor.rel = 'noopener';
-          anchor.textContent = 'Open ' + link.name;
-          card.appendChild(heading);
-          card.appendChild(anchor);
-          grid.appendChild(card);
-        });
-        document.getElementById('links-section').hidden = false;
-      }
-    })();
-    document.querySelectorAll('.dashboard-reports a[aria-disabled="true"]').forEach(function (link) {
-      link.addEventListener('click', function (event) { event.preventDefault(); });
-    });
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
+    const person = JSON.parse(sessionStorage.getItem('dashboardPerson') || 'null');
+    if (!person) { window.location.replace('../'); }
+    const byId = (id) => document.getElementById(id);
+    function renderPerson() {
+      byId('profile-name').textContent = person.name || '—';
+      byId('profile-id').textContent = person.id || '—';
+      byId('profile-designation').textContent = person.designation || '—';
+      byId('profile-role').textContent = person.role || '—';
+      byId('profile-area').textContent = person.area || '—';
     }
+    function renderLinks() {
+      const links = [
+        { title: 'Invoice', description: 'Create a customer invoice.', href: '../invoice/' },
+        { title: 'Dealer Tracker', description: 'View and manage your dealers.', href: '../dealer-tracker/' },
+        { title: 'Portfolio', description: 'Browse the company portfolio.', href: '../portfolio/' }
+      ];
+      const grid = byId('links-grid');
+      grid.innerHTML = '';
+      links.forEach((link) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `<h3>${link.title}</h3><p>${link.description}</p><a href="${link.href}">Open ${link.title}</a>`;
+        grid.appendChild(card);
+      });
+    }
+    renderPerson();
+    renderLinks();
+    const searchInput = document.getElementById('dashboard-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.trim().toLowerCase();
+        const matches = (text) => !query || text.toLowerCase().includes(query);
+        document.querySelectorAll('.dashboard-reports .card').forEach((card) => {
+          const heading = card.querySelector('h3');
+          card.style.display = matches(heading ? heading.textContent : '') ? '' : 'none';
+        });
+        document.querySelectorAll('#tsm-list li').forEach((item) => {
+          item.style.display = matches(item.textContent) ? '' : 'none';
+        });
+        document.querySelectorAll('#links-grid .card').forEach((card) => {
+          const heading = card.querySelector('h3');
+          card.style.display = matches(heading ? heading.textContent : '') ? '' : 'none';
+        });
+      });
+    }
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('dashboardPerson');
+      window.location.replace('../');
+    });
   </script>
 </body>
 </html>
