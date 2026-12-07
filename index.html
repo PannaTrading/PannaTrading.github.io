@@ -1,107 +1,141 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login — P.T. Consumer Products Industries</title>
-  <meta name="description" content="Team login for P.T. Consumer Products Industries (Panna Trading). TSM and RSM team members log in with their employee ID.">
-  <link rel="icon" type="image/png" href="portfolio/favicon.png">
-  <link rel="apple-touch-icon" href="portfolio/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0a2540">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="portfolio/style.css">
-  <style>
-    .login-wrap { max-width: 540px; }
-    .login-card { padding: 2rem; }
-    .login-message { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .login-message[hidden] { display: none; }
-    .login-card .login-credit {
-      margin: 1.25rem 0 0;
-      color: var(--muted);
-      font-size: .875rem;
-      text-align: center;
-    }
-    .login-credit a { color: inherit; text-underline-offset: .15em; }
-    @media (max-width: 640px) {
-      .login-card { padding: 1.25rem; }
-      .login-card .btn { width: 100%; min-height: 48px; }
-      .field input { min-height: 48px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team login · P.T. Consumer Products Industries</title>
+<meta name="description" content="Team login for P.T. Consumer Products Industries.">
+<link rel="icon" href="portfolio/logo.png">
+<link rel="stylesheet" href="portfolio/style.css">
+<style>
+:root{--brand:#1a6b4a;--ink:#20242a;--muted:#667085;--line:#e4e7ec;--bg:#f7f8f8;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.site-header{background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand-mark{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:#e8f3ee;display:grid;place-items:center;overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand-text{display:flex;flex-direction:column;line-height:1.25}
+.brand-text strong{font-size:15px}
+.main-nav{display:flex;gap:18px}
+.main-nav a{color:var(--ink);text-decoration:none;font-weight:600}
+.main-nav a[aria-current]{color:var(--brand)}
+.section{padding:32px 0;display:flex;align-items:center;justify-content:center;flex:1}
+.login-wrap{display:flex;justify-content:center;width:100%}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:32px;box-shadow:0 10px 30px rgba(16,24,40,.06);display:flex;flex-direction:column;gap:14px}
+.login-card h1{font-size:24px;margin:0}
+.login-card>p{margin:0;color:var(--muted)}
+.field{margin-bottom:0}
+.field label{display:block;font-weight:600;margin-bottom:8px}
+.field input{width:100%;height:48px;padding:0 14px;border:1px solid #cfd4dc;border-radius:10px;font-size:16px}
+.field input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.btn-primary{width:100%;background:var(--brand);color:#fff}
+.btn-primary:disabled{opacity:.7;cursor:wait}
+.login-message{margin:0;color:#b42318;font-weight:600}
+.login-status{margin:0;text-align:center;color:var(--muted);font-weight:600}
+#admin-sign-in{margin:0;text-align:center}
+#admin-sign-in a{color:var(--brand);font-weight:600}
+.login-credit{margin:4px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.login-credit a{color:var(--brand);font-weight:600}
+.site-footer{border-top:1px solid var(--line);background:#fff}
+.footer-inner{padding:22px 20px;text-align:center;color:var(--muted)}
+.footer-inner p{margin:6px 0}
+.footer-inner a{color:var(--brand);text-decoration:none;font-weight:600}
+@media (max-width:560px){
+.header-inner{padding:12px 16px}
+.brand-text strong{font-size:14px}
+.section{padding:24px 0}
+.login-card{padding:1.25rem}
+.btn-primary{width:100%}
+.field input{height:48px}
+}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="./">
-        <span class="brand-mark"><img src="portfolio/logo.png" alt="P.T. Consumer Products Industries logo"></span>
-        <span class="brand-text">
-          <strong>P.T. Consumer Products Industries</strong>
-          <small>Panna Trading · Est. 2014</small>
-        </span>
-      </a>
-      <nav class="main-nav" aria-label="Main">
-        <a href="./" aria-current="page">Login</a>
-        <a href="portfolio/">Portfolio</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="section">
-    <div class="wrap login-wrap">
-      <section class="card login-card" aria-labelledby="login-title">
-        <h1 id="login-title">Team login</h1>
-        <p>Enter your Employee ID to open your dashboard.</p>
-        <p class="login-message" id="login-error" role="alert" hidden>ID not found — please check your Employee ID.</p>
-        <form id="login-form" action="#" method="post">
-          <div class="field">
-            <label for="employee-id">Employee ID</label>
-            <input id="employee-id" name="employee-id" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234" required>
-          </div>
-          <button class="btn btn-primary" type="submit">Login</button>
-        </form>
-        <p id="admin-sign-in" hidden><a>Admin sign in</a></p>
-        <p class="login-credit">Developed by <a href="https://itsmebillah.github.io/">Masum Billah</a></p>
-      </section>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p><strong>P.T. Consumer Products Industries</strong> · Panna Trading · Est. 2014</p>
-      <p><a href="./">Team login</a> · <a href="portfolio/">Company portfolio</a></p>
-    </div>
-  </footer>
-  <script>
-    var ADMIN_DASHBOARD_URL = 'https://script.google.com/macros/s/AKfycbyaZ2qllcsgw-KRumYYa6jxn1QRh-aCiQ2YjvvGFYUqS5bsDLsRYy9DrwuCoZ82cbRcQQ/exec';
-    if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ADMIN_DASHBOARD_URL)) {
-      var adminSignIn = document.getElementById('admin-sign-in');
-      adminSignIn.querySelector('a').href = ADMIN_DASHBOARD_URL;
-      adminSignIn.hidden = false;
-    }
-    var LOGIN_API_URL = 'https://script.google.com/macros/s/AKfycbwVdLzZ0YK2D6b4_2NBp-bAGxZLIwuSOW-B4vmJJBy8YuOglM4VExs0e-1DjSh9sMczyA/exec';
-    document.getElementById('login-form').addEventListener('submit', function (event) {
-      event.preventDefault();
-      var id = document.getElementById('employee-id').value.trim();
-      var error = document.getElementById('login-error');
-      if (!id) { error.hidden = false; return; }
-      fetch(LOGIN_API_URL + '?id=' + encodeURIComponent(id))
-        .then(function (response) { return response.json(); })
-        .then(function (person) {
-          if (person && person.ok) {
-            sessionStorage.setItem('ptc-person', JSON.stringify(person));
-            window.location.href = '/dashboard/';
-          } else {
-            error.hidden = false;
-          }
-        })
-        .catch(function () { error.hidden = false; });
-    });
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
-    }
-  </script>
+<header class="site-header">
+<div class="wrap header-inner">
+<a class="brand" href="./">
+<span class="brand-mark"><img src="portfolio/logo.png" alt="P.T. Consumer Products Industries logo"></span>
+<span class="brand-text">
+<strong>P.T. Consumer Products Industries</strong>
+</span>
+</a>
+<nav class="main-nav" aria-label="Main">
+<a href="./" aria-current="page">Login</a>
+<a href="portfolio/">Portfolio</a>
+</nav>
+</div>
+</header>
+<main class="section">
+<div class="wrap login-wrap">
+<section class="card login-card" aria-labelledby="login-title">
+<h1 id="login-title">Team login</h1>
+<p>Enter your Employee ID to open your dashboard.</p>
+<p class="login-message" id="login-error" role="alert" hidden>ID not found — please check your Employee ID.</p>
+<form id="login-form" action="#" method="post">
+<div class="field">
+<label for="employee-id">Employee ID</label>
+<input id="employee-id" name="employee-id" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234">
+</div>
+<button class="btn btn-primary" type="submit">Login</button>
+<p class="login-status" id="login-status" role="status" hidden>Logging in, please wait…</p>
+</form>
+<p id="admin-sign-in" hidden><a>Admin sign in</a></p>
+<p class="login-credit">Developed by <a href="https://itsmebillah.github.io/">Masum Billah</a></p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap footer-inner">
+<p><strong>P.T. Consumer Products Industries</strong></p>
+<p><a href="./">Team login</a> · <a href="portfolio/">Company portfolio</a></p>
+</div>
+</footer>
+<script>
+var ADMIN_DASHBOARD_URL = 'https://script.google.com/macros/s/AKfycbyaZ2qllcsgw-KRumYYa6jxn1QRh-aCiQ2YjvvGFYUqS5bsDLsRYy9DrwuCoZ82cbRcQQ/exec';
+if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ADMIN_DASHBOARD_URL)) {
+var adminSignIn = document.getElementById('admin-sign-in');
+adminSignIn.querySelector('a').href = ADMIN_DASHBOARD_URL;
+adminSignIn.hidden = false;
+}
+var LOGIN_API_URL = 'https://script.google.com/macros/s/AKfycbwVdLzZ0YK2D6b4_2NBp-bAGxZLIwuSOW-B4vmJJBy8YuOglM4VExs0e-1DjSh9sMczyA/exec';
+document.getElementById('login-form').addEventListener('submit', function (event) {
+event.preventDefault();
+var id = document.getElementById('employee-id').value.trim();
+var error = document.getElementById('login-error');
+var status = document.getElementById('login-status');
+var button = event.target.querySelector('button[type="submit"]');
+if (!id) { error.hidden = false; return; }
+error.hidden = true;
+status.hidden = false;
+button.disabled = true;
+button.textContent = 'Logging in…';
+fetch(LOGIN_API_URL + '?id=' + encodeURIComponent(id))
+.then(function (response) { return response.json(); })
+.then(function (person) {
+if (person && person.ok) {
+sessionStorage.setItem('ptc-person', JSON.stringify(person));
+window.location.href = '/dashboard/';
+} else {
+status.hidden = true;
+button.disabled = false;
+button.textContent = 'Login';
+error.hidden = false;
+}
+})
+.catch(function () {
+status.hidden = true;
+button.disabled = false;
+button.textContent = 'Login';
+error.hidden = false;
+});
+});
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
+}
+</script>
 </body>
 </html>
