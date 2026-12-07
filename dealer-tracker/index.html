@@ -6,15 +6,41 @@
   <meta name="robots" content="noindex">
   <title>Dealer Tracker</title>
   <link rel="icon" href="../portfolio/favicon.png">
-  <link rel="stylesheet" href="../portfolio/style.css">
-  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      background: #f8fafc;
+      font: 14px system-ui, sans-serif;
+    }
+    iframe {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+    }
+    footer {
+      padding: 8px 12px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      text-align: center;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+    }
+    a { color: #17467a; }
+  </style>
 </head>
 <body>
-  <main class="section">
-    <div class="wrap">
-      <h1>Dealer Tracker</h1>
-      <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec">Open Dealer Tracker</a>
-    </div>
-  </main>
+  <iframe
+    title="Dealer Tracker"
+    src="https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec"
+    allow="fullscreen"
+  ></iframe>
+  <footer>
+    <a href="https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec"
+       target="_blank" rel="noopener">Open Dealer Tracker directly</a>
+  </footer>
 </body>
 </html>
