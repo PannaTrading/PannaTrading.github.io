@@ -57,12 +57,58 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .admin-table th,.admin-table td{border:1px solid var(--line);padding:8px;text-align:left}
 .pager{display:flex;gap:10px;align-items:center;margin-top:12px}
 @media(max-width:640px){.sale-toolbar,.grid,.admin-row{grid-template-columns:1fr}.item{grid-template-columns:1fr 1fr}.item .remove{grid-column:1/-1}.wrap{padding:18px 12px 40px}.card{padding:18px}}
+.login-brand,.invoice-credit{display:none}
+@media screen {
+  #login:not(.hidden) + .invoice-credit {
+    display:block;
+    margin-top:12px;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .invoice-credit a{color:inherit;text-underline-offset:.18em}
+}
+@media screen and (min-width:641px) {
+  .wrap:has(> #login:not(.hidden)) {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    min-height:100svh;
+    padding-block:32px;
+  }
+  #login{width:100%;max-width:440px;padding:32px}
+  #login .login-brand {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0 0 14px;
+    color:var(--brand);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+  }
+  .login-brand::before {
+    content:"";
+    width:16px;
+    height:2px;
+    flex:none;
+    background:var(--accent);
+  }
+  #login h1{font-size:30px}
+  #login h1 + p{margin-bottom:22px}
+  #login-error{min-height:0;margin:0}
+  #login-error:empty{position:absolute}
+}
 @media print{@page{size:A4 portrait;margin:12mm}body{background:#fff;color:#000}.wrap{max-width:100%;padding:0}.topbar,.receipt-actions,#login,#app form,#admin-report{display:none!important}.card{box-shadow:none;border:0;border-radius:0;padding:0}#receipt{display:block!important}.receipt{font-size:12px}.receipt-header{margin-bottom:10px;padding-bottom:8px}.company-name{font-size:20px}.receipt .meta{grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0}.receipt table{width:100%;font-size:11px;margin:10px 0}.receipt th,.receipt td{padding:6px}.receipt tr{page-break-inside:avoid}.receipt .grand{font-size:16px}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <section id="login" class="card">
+<p class="login-brand">P.T. Consumer Products Industries</p>
 <h1>Wholesale Sales &amp; Invoice System</h1>
 <p>Sign in with your Employee ID to create invoices.</p>
 <form id="login-form">
@@ -71,6 +117,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <p id="login-error" class="error" role="alert"></p>
 </form>
 </section>
+<footer class="invoice-credit">Developed by <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener">Masum Billah</a></footer>
 <section id="app" class="hidden">
 <div class="topbar card">
 <div class="profile" id="profile"></div>
