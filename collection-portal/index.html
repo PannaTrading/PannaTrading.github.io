@@ -5,13 +5,14 @@
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>PTC Collection Portal</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
   <style>
     :root {
+      --app-bottom-inset: 0px;
       --primary: #1d4ed8;
       --primary-soft: #dbeafe;
       --secondary: #1e3a8a;
@@ -40,7 +41,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: linear-gradient(180deg, #fdfefe 0%, var(--bg-accent) 22%, var(--bg) 100%);
       color: var(--text);
-      padding-bottom: 96px;
+      padding-bottom: calc(96px + var(--app-bottom-inset));
     }
     h1, h2, h3, h4, h5, p { margin-top: 0; }
     button, input, select { font: inherit; }
@@ -440,7 +441,7 @@
       font-weight: 700;
     }
     .entry-layout { padding-bottom: 0.75rem; }
-    .entry-form { padding-bottom: 96px; }
+    .entry-form { padding-bottom: calc(96px + var(--app-bottom-inset)); }
     .entry-tools {
       margin: 0 8px 8px;
       padding: 9px 10px;
@@ -487,7 +488,7 @@
     }
     .sticky-action-bar {
       position: sticky;
-      bottom: 72px;
+      bottom: calc(72px + var(--app-bottom-inset));
       z-index: 20;
       margin: 0 8px 8px;
       padding: 9px 10px;
@@ -524,7 +525,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      min-height: 72px;
+      min-height: calc(72px + var(--app-bottom-inset));
       background: rgba(255,255,255,0.98);
       border-top: 1px solid var(--border);
       display: flex;
@@ -532,7 +533,7 @@
       align-items: stretch;
       z-index: 50;
       box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-      padding-bottom: env(safe-area-inset-bottom, 0);
+      padding-bottom: var(--app-bottom-inset);
     }
     .sidebar-brand,
     .sidebar-footer {
@@ -816,7 +817,7 @@
     }
 
     @media (min-width: 768px) {
-      body { padding-bottom: 92px; }
+      body { padding-bottom: calc(92px + var(--app-bottom-inset)); }
       .login-panel {
         align-self: center;
       }
@@ -928,8 +929,29 @@
       }
     }
 
+    @media (max-width: 1023px) {
+      body:has(#app-view:not(.hidden)) {
+        --app-bottom-inset: env(safe-area-inset-bottom, 0px);
+      }
+      #app-view header {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .nav-item {
+        min-width: 0;
+        box-shadow: inset -1px 0 var(--border);
+      }
+      #loader.background-loading {
+        background: transparent;
+        pointer-events: none;
+      }
+      body:has(#app-view:not(.hidden)) #toast {
+        top: calc(72px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+      }
+    }
+
     @media (max-width: 640px) {
-      body { padding-bottom: 108px; }
+      body { padding-bottom: calc(108px + var(--app-bottom-inset)); }
       .login-panel {
         padding: 1.15rem;
       }
@@ -981,7 +1003,7 @@
       }
       .input-card input { width: 100%; }
       .sticky-action-bar {
-        bottom: 82px;
+        bottom: calc(82px + var(--app-bottom-inset));
         margin: 0 6px 6px;
       }
       .card {

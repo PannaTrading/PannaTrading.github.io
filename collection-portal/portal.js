@@ -842,6 +842,8 @@
     }
 
     function focusFirstEntryInput(type) {
+      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
       const searchInput = document.getElementById(type === 'Projection' ? 'proj-search' : 'coll-search');
       if (searchInput && searchInput.value) {
         searchInput.focus();
@@ -2154,7 +2156,10 @@
 
     // --- UTILITY FUNCTIONS ---
     function toggleLoader(show) {
-      document.getElementById('loader').classList.toggle('hidden', !show);
+      const loader = document.getElementById('loader');
+      const submitting = entrySubmitState.Projection || entrySubmitState.Collection;
+      loader.classList.toggle('background-loading', Boolean(currentUser) && !submitting);
+      loader.classList.toggle('hidden', !show && !submitting);
     }
 
     function showToast(msg) {
