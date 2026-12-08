@@ -1,46 +1,1497 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Dealer Tracker</title>
-  <link rel="icon" href="../portfolio/favicon.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PTC Collection Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
   <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --secondary: #1e3a8a;
+      --bg: #f8fafc;
+      --bg-accent: #eef4ff;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe3ef;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --content-width: 1180px;
+      --sidebar-width: 272px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #fdfefe 0%, var(--bg-accent) 22%, var(--bg) 100%);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    h1, h2, h3, h4, h5, p { margin-top: 0; }
+    button, input, select { font: inherit; }
+    button, .nav-item, .back-button { min-height: 46px; }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .nav-item:focus-visible {
+      outline: 3px solid rgba(29, 78, 216, 0.2);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .text-sm { font-size: 0.875rem; color: var(--muted); }
+    .font-bold { font-weight: 700; }
+    .flex { display: flex; }
+    .justify-between { justify-content: space-between; }
+    .items-center { align-items: center; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .p-4 { padding: 1rem; }
+
+    #login-view {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.96)),
+        linear-gradient(135deg, #eff6ff, #f8fafc);
+    }
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(29, 78, 216, 0.24);
+    }
+    .login-panel {
+      width: 100%;
+      max-width: 420px;
+      margin: auto 0;
+      padding: 1.35rem;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(219, 227, 239, 0.95);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .login-brand { margin-bottom: 1.25rem; }
+    .login-brand h2 {
+      margin-bottom: 0.35rem;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+    .login-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .login-form {
+      display: grid;
+      gap: 0.1rem;
+    }
+    .field-label {
+      display: block;
+      margin-top: 0.85rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    select {
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
+    }
+    button:active { opacity: 0.9; transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      box-shadow: none;
+    }
+    .btn-danger {
+      background: #ef4444;
+      box-shadow: none;
+    }
+    .btn-ghost {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .login-btn {
+      margin-top: 1rem;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .login-btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.45);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .auth-error {
+      min-height: 22px;
+      margin: 0.9rem 0 0;
+      color: var(--danger);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .login-footer {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e2e8f0;
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .login-footer a {
+      color: #0f766e;
+      text-decoration: none;
+      transition: color 180ms ease, text-decoration-color 180ms ease;
+    }
+    .login-footer a:hover {
+      color: #0f5fa5;
+      text-decoration: underline;
+    }
+
+    .app-shell {
+      display: block;
+    }
+    .main-shell {
+      min-width: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 1px 0 rgba(219, 227, 239, 0.9);
+    }
+    .header-inner {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 0.52rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .header-user {
+      min-width: 0;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      margin: 0;
+      justify-content: center;
+      padding-right: 0.15rem;
+    }
+    #user-name {
+      font-size: 1.02rem;
+      line-height: 1.25;
+      white-space: normal;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+    }
+    .logout-btn {
+      width: auto;
+      min-width: 78px;
+      min-height: 40px;
+      padding: 0.6rem 0.78rem;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.32rem;
+      border-radius: 999px;
+    }
+    .logout-icon {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+    .logout-label {
+      line-height: 1;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 12px;
+      margin: 8px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(219, 227, 239, 0.9);
+    }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-height: 96px;
+      justify-content: space-between;
+    }
+    .stat-val {
+      font-size: clamp(1.45rem, 5vw, 2rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.03em;
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); }
+    .page-shell {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 0.2rem 0 0.8rem;
+    }
+    .page-intro {
+      padding: 0.38rem 0.8rem 0;
+    }
+    .page-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0;
+      color: #0f172a;
+    }
+    .section-heading {
+      padding: 0 1rem;
+      margin: 0.55rem 0 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #334155;
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+    .dashboard-grid .card {
+      margin: 0 8px 8px;
+    }
+    .home-wide {
+      grid-column: span 2;
+    }
+    .metric-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+    .metric-row strong {
+      font-size: 1rem;
+    }
+    .panel-surface {
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+    .input-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef2f7;
+      gap: 8px;
+    }
+    .input-card.active {
+      background: #f8fbff;
+      box-shadow: inset 0 0 0 1px #bfdbfe;
+    }
+    .input-card.locked {
       background: #f8fafc;
-      font: 14px system-ui, sans-serif;
+      opacity: 0.9;
     }
-    iframe {
+    .input-card:last-child { border-bottom: none; }
+    .input-card input {
+      width: 132px;
+      text-align: right;
+      margin: 0;
+      font-weight: 700;
+    }
+    .amount-input {
+      min-height: 48px;
+      font-size: 0.98rem;
+    }
+    .dealer-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
       flex: 1;
+      min-width: 0;
+    }
+    .dealer-name {
+      font-size: 1rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .dealer-sr-name {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .dealer-code {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .target-text {
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .entry-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      width: fit-content;
+      padding: 0.24rem 0.55rem;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .entry-layout { padding-bottom: 0.75rem; }
+    .entry-form { padding-bottom: 96px; }
+    .entry-tools {
+      margin: 0 8px 8px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .entry-tools-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .entry-tools-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .entry-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.28rem 0.55rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .entry-search {
       width: 100%;
-      min-height: 0;
-      border: 0;
-    }
-    footer {
-      padding: 8px 12px;
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
-      text-align: center;
+      min-height: 48px;
+      font-size: 15px;
       background: #fff;
-      border-top: 1px solid #e2e8f0;
     }
-    a { color: #17467a; }
+    .entry-count {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .sticky-action-bar {
+      position: sticky;
+      bottom: 72px;
+      z-index: 20;
+      margin: 0 8px 8px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(219, 227, 239, 0.98);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    .action-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.92rem;
+    }
+    .action-total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .submit-note {
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.45;
+      text-align: left;
+      margin-top: 0.3rem;
+    }
+
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: 72px;
+      background: rgba(255,255,255,0.98);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: stretch;
+      z-index: 50;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .sidebar-brand,
+    .sidebar-footer {
+      display: none;
+    }
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      padding: 10px 6px;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 800;
+      background: linear-gradient(180deg, rgba(219,234,254,0.5), rgba(255,255,255,0));
+    }
+    .nav-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+    .nav-label {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 1000;
+      width: min(calc(100% - 24px), 420px);
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.24);
+    }
+
+    .highlight-red { color: var(--danger); }
+    .highlight-green { color: var(--success); }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .comparison-table th {
+      background: #f8fafc;
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .comparison-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.875rem;
+      vertical-align: top;
+    }
+    .comparison-table tr:last-child td { border-bottom: none; }
+    .table-scroll {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .gap-positive { color: var(--success); font-weight: bold; }
+    .gap-negative { color: var(--danger); font-weight: bold; }
+    .completion-high { color: var(--success); }
+    .completion-medium { color: var(--warning); }
+    .completion-low { color: var(--danger); }
+
+    .summary-card {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 14px;
+      margin: 8px 0;
+      border: 1px solid #e2e8f0;
+    }
+    .summary-card h5 { margin: 0 0 8px 0; font-size: 0.875rem; color: #374151; }
+
+    .expandable-row { cursor: pointer; }
+    .expandable-row:hover { background-color: #f8fafc; }
+    .back-button {
+      width: auto;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .bank-select {
+      width: 100%;
+      font-size: 14px;
+      margin-top: 8px;
+      min-height: 48px;
+    }
+    .bank-select.invalid-bank {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+      background: #fff7f7;
+    }
+
+    .progress-bar {
+      height: 9px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      margin: 4px 0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-collection { background: var(--success); }
+    .progress-secondary { background: #8b5cf6; }
+
+    .filter-section {
+      background: #f8fafc;
+      padding: 10px;
+      margin: 8px;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .filter-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    .filter-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .filter-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: white;
+      min-height: 48px;
+    }
+    .filter-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      flex: 1 1 160px;
+    }
+    .filter-btn:hover { background: #1e40af; }
+    .reset-btn {
+      flex: 1 1 140px;
+      background: #e2e8f0;
+      color: #0f172a;
+      box-shadow: none;
+    }
+    .reset-btn:hover { background: #cbd5e1; }
+
+    .summary-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin: 10px 0;
+      border: 1px solid #e2e8f0;
+    }
+    .stat-item {
+      text-align: center;
+      flex: 1 1 120px;
+    }
+    .stat-number {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+    }
+    .empty-state i {
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      min-width: 72px;
+      min-height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-style: normal;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    #dealer-details-container {
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 92px; }
+      .login-panel {
+        align-self: center;
+      }
+      .page-shell { padding-top: 1rem; }
+      .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .home-wide { grid-column: span 3; }
+      .table-scroll { overflow-x: auto; }
+      .sticky-action-bar {
+        max-width: 480px;
+        margin-left: auto;
+      }
+      .entry-tools {
+        max-width: 480px;
+        margin-left: auto;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 0;
+      }
+      .app-shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        gap: 0;
+        align-items: start;
+        min-height: 100vh;
+      }
+      .main-shell {
+        min-width: 0;
+        padding-left: 0;
+      }
+      .header-inner,
+      .page-shell {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+      header {
+        left: 0;
+      }
+      .dashboard-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .home-wide { grid-column: span 2; }
+      .nav-bar {
+        position: sticky;
+        top: 16px;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        width: auto;
+        min-height: calc(100vh - 32px);
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 0.35rem;
+        margin: 16px;
+        padding: 1rem;
+        border: 1px solid #dbe3ef;
+        border-radius: 28px;
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.08);
+      }
+      .sidebar-brand,
+      .sidebar-footer {
+        display: block;
+      }
+      .sidebar-brand {
+        padding: 0.25rem 0.25rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 0.45rem;
+      }
+      .sidebar-title {
+        margin: 0.55rem 0 0.2rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .sidebar-copy {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.83rem;
+        line-height: 1.55;
+      }
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 0.9rem 0.25rem 0.1rem;
+        border-top: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+      .nav-item {
+        flex: 0 0 auto;
+        width: 100%;
+        min-height: 58px;
+        align-items: flex-start;
+        text-align: left;
+        padding: 0.85rem 0.9rem;
+        border-radius: 16px;
+        flex-direction: row;
+        gap: 0.75rem;
+        font-size: 0.84rem;
+      }
+      .nav-item.active {
+        background: linear-gradient(180deg, rgba(219,234,254,0.8), rgba(239,246,255,0.55));
+      }
+      .nav-icon {
+        margin-bottom: 0;
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: 108px; }
+      .login-panel {
+        padding: 1.15rem;
+      }
+      .header-inner {
+        padding: 0.32rem 0.68rem;
+        min-height: 56px;
+        gap: 0.45rem;
+      }
+      .header-user {
+        padding-right: 0;
+      }
+      .logout-btn {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0.5rem 0.62rem;
+        font-size: 0.72rem;
+        gap: 0.24rem;
+      }
+      #user-name {
+        font-size: 1.04rem;
+        line-height: 1.1;
+      }
+      .role-badge {
+        padding: 2px 7px;
+        font-size: 0.65rem;
+        margin-top: 0.12rem;
+      }
+      .logout-icon {
+        font-size: 0.82rem;
+      }
+      .logout-label {
+        font-size: 0.68rem;
+      }
+      .page-title { font-size: 1.2rem; }
+      .section-heading { font-size: 0.86rem; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-grid .card { margin: 0 6px 6px; }
+      .home-wide { grid-column: auto; }
+      .filter-row { flex-direction: column; }
+      .filter-group { min-width: 100%; }
+      .filter-buttons {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .stat-item { min-width: 46%; }
+      .input-card {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .input-card input { width: 100%; }
+      .sticky-action-bar {
+        bottom: 82px;
+        margin: 0 6px 6px;
+      }
+      .card {
+        margin: 6px;
+        padding: 10px;
+      }
+      .entry-tools,
+      .sticky-action-bar,
+      .filter-section {
+        margin-left: 6px;
+        margin-right: 6px;
+      }
+      .page-intro {
+        padding: 0.28rem 0.6rem 0;
+      }
+      .input-card {
+        padding: 10px;
+      }
+      .comparison-table,
+      .comparison-table thead,
+      .comparison-table tbody,
+      .comparison-table tr,
+      .comparison-table th,
+      .comparison-table td {
+        display: block;
+        width: 100%;
+      }
+      .comparison-table thead { display: none; }
+      .comparison-table tbody {
+        display: grid;
+        gap: 10px;
+      }
+      .comparison-table tr {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 8px 10px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      }
+      .comparison-table td {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 8px 0;
+        text-align: right;
+        min-height: 36px;
+      }
+      .comparison-table td:last-child { border-bottom: none; }
+      .comparison-table td::before {
+        content: attr(data-label);
+        float: left;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-right: 0.75rem;
+      }
+      .comparison-table td:first-child {
+        text-align: left;
+      }
+      .comparison-table td:first-child::before {
+        display: block;
+        float: none;
+        margin-bottom: 0.35rem;
+      }
+      .table-scroll { overflow: visible; }
+    }
+    @media (min-width: 641px) {
+      #login-view { min-height: 100dvh; padding: 24px; }
+      .login-panel { width: min(100%, 440px); }
+    }
   </style>
 </head>
 <body>
-  <iframe
-    title="Dealer Tracker"
-    src="https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec"
-    allow="fullscreen"
-  ></iframe>
-  <footer>
-    <a href="https://script.google.com/macros/s/AKfycbziHCNiVzh7kFeC12vbugb4Ixm6PYcsHDFfUYS_Q2gSYDqwCwXeDf_TsPX9xB2tNDNm/exec"
-       target="_blank" rel="noopener">Open Dealer Tracker directly</a>
-  </footer>
+
+  <div id="loader" class="hidden"><div class="spinner"></div></div>
+
+  <div id="toast">Action Saved</div>
+
+  <div id="login-view">
+    <div class="login-panel">
+      <div class="login-brand text-center">
+        <h2 style="color:var(--primary)">PTC Collection Portal</h2>
+        <p class="login-subtitle">Sign in to continue with ready sale entry, projections, collections, and reporting.</p>
+      </div>
+      <div class="login-form">
+        <label class="field-label" for="login-id">User ID</label>
+        <input type="number" id="login-id" autocomplete="username" placeholder="Enter employee ID" inputmode="numeric">
+        <label class="field-label" for="login-pass">Password</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter password" inputmode="numeric">
+        <button id="login-btn" data-portal-click="0" class="login-btn">
+          <span id="login-btn-text">Login</span>
+        </button>
+      </div>
+      <p id="login-error" class="auth-error" aria-live="polite"></p>
+      <div class="login-footer">
+        <div>Developed by <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener noreferrer">Masum Billah</a></div>
+        <div>© 2026 <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener noreferrer">Md. Masum Billah</a> | PTC Collection Portal</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <div class="app-shell">
+      <nav class="nav-bar">
+        <div class="sidebar-brand">
+          <div class="brand-kicker"><span class="brand-mark">PTC</span> PTC Collection Portal</div>
+          <h2 class="sidebar-title">Field Sales Console</h2>
+          <p class="sidebar-copy">Navigate daily entry, dealer performance, and management reports from one responsive workspace.</p>
+        </div>
+        <div class="nav-item active" data-portal-click="1" id="nav-home">
+          <span class="nav-icon">HO</span><span class="nav-label">Home</span>
+        </div>
+        <div class="nav-item" data-portal-click="2" id="nav-proj">
+          <span class="nav-icon">PR</span><span class="nav-label">Projection</span>
+        </div>
+        <div class="nav-item" data-portal-click="3" id="nav-coll">
+          <span class="nav-icon">CL</span><span class="nav-label">Collection</span>
+        </div>
+        <div class="nav-item" data-portal-click="4" id="nav-comparison">
+          <span class="nav-icon">CM</span><span class="nav-label">Comparison</span>
+        </div>
+        <div class="nav-item" data-portal-click="5" id="nav-report">
+          <span class="nav-icon">RP</span><span class="nav-label">Report</span>
+        </div>
+        <div class="nav-item hidden" data-portal-click="6" id="nav-rsm-report">
+          <span class="nav-icon">RS</span><span class="nav-label">RSM Report</span>
+        </div>
+        <div class="nav-item hidden" data-portal-click="7" id="nav-asm-report">
+          <span class="nav-icon">AS</span><span class="nav-label">ASM Report</span>
+        </div>
+        <div class="nav-item hidden" data-portal-click="8" id="nav-bank-report">
+          <span class="nav-icon">BK</span><span class="nav-label">Bank Report</span>
+        </div>
+        <div class="sidebar-footer">
+          <div>PTC Collection Portal</div>
+          <div>Mobile-first daily sales operating workspace</div>
+        </div>
+      </nav>
+      <div class="main-shell">
+        <header>
+          <div class="header-inner">
+            <div class="header-user">
+              <div id="user-name" class="font-bold">User</div>
+              <div id="user-role" class="role-badge">Role</div>
+            </div>
+            <button class="logout-btn btn-danger" data-portal-click="9" aria-label="Logout">
+              <span class="logout-icon" aria-hidden="true">⎋</span>
+              <span class="logout-label">Logout</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="view-home" class="content-view">
+          <div class="page-shell">
+            <div class="dashboard-grid">
+              <div class="card stat-card">
+                <span class="stat-label">Today Collection</span>
+                <span class="stat-val" id="dash-today-col">0</span>
+              </div>
+              <div class="card stat-card">
+                <span class="stat-label">Tomorrow Projection</span>
+                <span class="stat-val" id="dash-tmrw-proj">0</span>
+              </div>
+              <div class="card stat-card">
+                <span class="stat-label">Today Remaining</span>
+                <span class="stat-val" id="dash-today-rem">0</span>
+              </div>
+              <div class="card panel-surface home-wide">
+                <div class="section-heading" style="padding:0; margin:0 0 0.85rem;">This Month</div>
+                <div class="metric-list">
+                  <div class="metric-row">
+                    <span>Total Collection</span>
+                    <strong id="dash-m-col">0</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span>Total Projection</span>
+                    <strong id="dash-m-proj">0</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span style="color:#8b5cf6">Total Secondary</span>
+                    <strong style="color:#8b5cf6" id="dash-m-secondary">0</strong>
+                  </div>
+                  <div class="metric-row" style="padding-top:0.8rem; border-top:1px solid #e5e7eb;">
+                    <span class="highlight-red">Total Fail</span>
+                    <strong class="highlight-red" id="dash-m-fail">0</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="card panel-surface home-wide">
+                <div class="section-heading" style="padding:0; margin:0 0 0.85rem;">Last 30 Days</div>
+                <div class="flex justify-between" style="gap:1rem;">
+                  <div>
+                    <div class="highlight-green font-bold">Successful</div>
+                    <div class="text-sm" id="dash-30-s-count">0 Count</div>
+                    <div class="text-sm" id="dash-30-s-amt">0 Amt</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="highlight-red font-bold">Unsuccessful</div>
+                    <div class="text-sm" id="dash-30-f-count">0 Count</div>
+                    <div class="text-sm" id="dash-30-f-amt">0 Amt</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card panel-surface home-wide hidden" id="admin-tso-monitor-card">
+                <div class="section-heading" style="padding:0; margin:0 0 0.7rem;">Daily Collection Compliance Monitor</div>
+                <div class="filter-row" style="margin-bottom: 0.75rem;">
+                  <div class="filter-group filter-buttons" style="flex: 0 0 auto; min-width: 0;">
+                    <button type="button" data-portal-click="10" class="filter-btn" style="width:auto;">Today</button>
+                    <button type="button" data-portal-click="11" class="reset-btn" style="width:auto;">Yesterday</button>
+                    <button type="button" data-portal-click="12" id="admin-tso-pending-view-btn" class="reset-btn" style="width:auto;">Pending</button>
+                  </div>
+                  <div class="filter-group" style="min-width: 180px;">
+                    <label for="admin-tso-monitor-date">Custom Date</label>
+                    <input type="date" id="admin-tso-monitor-date" class="filter-control" data-portal-change="13">
+                  </div>
+                </div>
+                <div class="filter-row" style="margin-bottom: 0.75rem;">
+                  <div class="filter-group">
+                    <label for="admin-tso-monitor-rsm">RSM</label>
+                    <select id="admin-tso-monitor-rsm" class="filter-control" data-portal-change="14">
+                      <option value="all">All RSM</option>
+                    </select>
+                  </div>
+                  <div class="filter-group">
+                    <label for="admin-tso-monitor-search">Search TSO</label>
+                    <input type="search" id="admin-tso-monitor-search" class="filter-control" placeholder="TSO Name or ID" data-portal-input="15">
+                  </div>
+                </div>
+                <div class="summary-stats" id="admin-tso-summary-stats" style="margin-top: 0;">
+                  <div class="stat-item">
+                    <div class="stat-number" id="admin-tso-total">0</div>
+                    <div class="stat-label">Total Active TSO</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-number" id="admin-tso-submitted">0</div>
+                    <div class="stat-label">Submitted</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-number" id="admin-tso-pending">0</div>
+                    <div class="stat-label">Pending</div>
+                  </div>
+                  <div class="stat-item">
+                    <div class="stat-number" id="admin-tso-compliance">0%</div>
+                    <div class="stat-label">Compliance</div>
+                  </div>
+                </div>
+                <div style="margin-top: 0.75rem;">
+                  <div class="text-sm font-bold" style="margin-bottom: 0.4rem; color:#334155;">Pending TSO</div>
+                  <div id="admin-tso-pending-list" class="text-sm">No pending TSO.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-proj" class="content-view hidden">
+          <div class="page-shell entry-layout">
+            <div class="page-intro">
+              <h3 class="page-title" id="proj-date-display">...</h3>
+            </div>
+            <form id="form-proj" class="entry-form">
+              <input type="hidden" name="dateVal" id="proj-date-val">
+              <div class="entry-tools">
+                <div class="entry-tools-top">
+                  <div>
+                    <div class="entry-tools-title">Projection</div>
+                  </div>
+                  <div class="entry-status" id="proj-draft-status">Ready</div>
+                </div>
+                <input type="search" id="proj-search" class="entry-search" placeholder="Search dealer or SR name" autocomplete="off">
+                <div class="entry-count" id="proj-visible-count">0 dealers</div>
+              </div>
+              <div id="proj-list-container" class="card" style="padding:0">
+              </div>
+              <div class="card" id="monthly-summary-section" style="margin-top: 16px; display: none;">
+                <h4 style="margin-top:0; color:#8b5cf6;">This Month Performance</h4>
+                <div id="monthly-summary-container"></div>
+              </div>
+              <div class="sticky-action-bar">
+                <div class="action-summary font-bold">
+                  <span>Total Projection</span>
+                  <span class="action-total" id="proj-total-disp">0</span>
+                </div>
+                <button type="button" id="submit-proj-btn" data-portal-click="16">Submit Projection</button>
+                <div class="submit-note">Values stay on this device until the submission succeeds.</div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="view-coll" class="content-view hidden">
+          <div class="page-shell entry-layout">
+            <div class="page-intro">
+              <label for="coll-date-picker" class="field-label" style="margin-top:0; margin-bottom:0.35rem;">Collection Date</label>
+              <input type="date" id="coll-date-picker" class="filter-control" data-portal-change="17">
+            </div>
+            <form id="form-coll" class="entry-form">
+              <input type="hidden" name="dateVal" id="coll-date-val">
+              <div class="entry-tools">
+                <div class="entry-tools-top">
+                  <div>
+                    <div class="entry-tools-title">Collection</div>
+                  </div>
+                  <div class="entry-status" id="coll-draft-status">Ready</div>
+                </div>
+                <input type="search" id="coll-search" class="entry-search" placeholder="Search dealer or SR name" autocomplete="off">
+                <div class="entry-count" id="coll-visible-count">0 dealers</div>
+              </div>
+              <div id="coll-list-container" class="card" style="padding:0"></div>
+              <div class="sticky-action-bar">
+                <div class="action-summary font-bold">
+                  <span>Total Collection</span>
+                  <span class="action-total" id="coll-total-disp">0</span>
+                </div>
+                <button type="button" id="submit-coll-btn" data-portal-click="18">Submit Collection</button>
+                <div class="submit-note">Your entry is preserved until the server confirms a successful save.</div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="view-comparison" class="content-view hidden">
+          <div class="page-shell">
+            <div class="page-intro">
+              <h3 class="page-title" id="comparison-title">Today's Performance</h3>
+            </div>
+            <div class="card">
+              <h4 id="role-summary-title" style="margin-top:0">Summary</h4>
+              <div id="role-wise-container"></div>
+            </div>
+            <div class="card" id="dealer-wise-section">
+              <h4 style="margin-top:0">Dealer-wise Breakdown</h4>
+              <div id="dealer-wise-container"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-report" class="content-view hidden">
+          <div class="page-shell">
+            <div class="filter-section">
+              <h3 style="margin:0 0 16px 0; color:#334155;">Report Filters</h3>
+              <div class="filter-row">
+                <div class="filter-group">
+                  <label for="dateFilter">Select Date</label>
+                  <input type="date" id="dateFilter" class="filter-control">
+                </div>
+                <div class="filter-group">
+                  <label for="dealerFilter">Select Dealer</label>
+                  <select id="dealerFilter" class="filter-control">
+                    <option value="all">All Dealers</option>
+                  </select>
+                </div>
+                <div class="filter-group filter-buttons">
+                  <button type="button" data-portal-click="19" class="filter-btn">Apply Filters</button>
+                  <button type="button" data-portal-click="20" class="reset-btn">Reset</button>
+                </div>
+              </div>
+              <div class="summary-stats" id="reportSummary" style="display:none;">
+                <div class="stat-item">
+                  <div class="stat-number" id="totalEntries">0</div>
+                  <div class="stat-label">Total Entries</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number" id="totalProjection">0</div>
+                  <div class="stat-label">Total Projection</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number" id="totalCollection">0</div>
+                  <div class="stat-label">Total Collection</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number" id="completionRate">0%</div>
+                  <div class="stat-label">Completion Rate</div>
+                </div>
+              </div>
+            </div>
+            <div id="report-results-container">
+              <div class="empty-state" id="report-empty-state">
+                <i>Report</i>
+                <h4>No Data Available</h4>
+                <p class="text-sm">Apply filters to view report data</p>
+              </div>
+              <div id="report-container" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-bank-report" class="content-view hidden">
+          <div class="page-shell">
+            <div class="page-intro">
+              <h3 class="page-title">Bank Wise Collection Report</h3>
+            </div>
+            <div class="filter-section">
+              <div class="filter-row">
+                <div class="filter-group">
+                  <label for="bank-report-filter-type">Filter Type</label>
+                  <select id="bank-report-filter-type" class="filter-control" data-portal-change="21">
+                    <option value="today">Today</option>
+                    <option value="specific_date">Specific Date</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </div>
+                <div class="filter-group" id="bank-report-date-group" style="display:none;">
+                  <label for="bank-report-date">Specific Date</label>
+                  <input type="date" id="bank-report-date" class="filter-control">
+                </div>
+                <div class="filter-group" id="bank-report-month-group" style="display:none;">
+                  <label for="bank-report-month">Month</label>
+                  <input type="month" id="bank-report-month" class="filter-control">
+                </div>
+                <div class="filter-group">
+                  <label for="bank-report-rsm">RSM</label>
+                  <select id="bank-report-rsm" class="filter-control">
+                    <option value="all">All RSM</option>
+                  </select>
+                </div>
+                <div class="filter-group filter-buttons">
+                  <button type="button" data-portal-click="22" class="filter-btn">Apply</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div id="bank-report-container"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-rsm-report" class="content-view hidden">
+          <div class="page-shell">
+            <div class="page-intro">
+              <h3 class="page-title">RSM Performance Report</h3>
+            </div>
+            <div class="filter-section">
+              <div class="filter-row">
+                <div class="filter-group">
+                  <label for="rsm-month-filter">Select Month</label>
+                  <input type="month" id="rsm-month-filter" class="filter-control" value="">
+                </div>
+                <div class="filter-group filter-buttons">
+                  <button type="button" data-portal-click="23" class="filter-btn">Load Report</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h4 style="margin-top:0">TSM-wise Monthly Performance</h4>
+              <div id="tsm-summary-container">
+                <div class="empty-state">
+                  <i>Report</i>
+                  <h4>No Data Available</h4>
+                  <p class="text-sm">Select a month to view report</p>
+                </div>
+              </div>
+            </div>
+            <div id="dealer-details-container" class="hidden">
+              <button data-portal-click="24" class="back-button">Back to TSM List</button>
+              <div class="card">
+                <h4 id="dealer-details-title" style="margin-top:0">Dealer-wise Performance</h4>
+                <div id="dealer-details-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-asm-report" class="content-view hidden">
+          <div class="page-shell">
+            <div class="page-intro">
+              <h3 class="page-title">ASM Performance Report</h3>
+            </div>
+            <div class="filter-section">
+              <div class="filter-row">
+                <div class="filter-group">
+                  <label for="asm-month-filter">Select Month</label>
+                  <input type="month" id="asm-month-filter" class="filter-control" value="">
+                </div>
+                <div class="filter-group filter-buttons">
+                  <button type="button" data-portal-click="25" class="filter-btn">Load Report</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h4 style="margin-top:0">RSM-wise Monthly Performance</h4>
+              <div id="rsm-summary-container">
+                <div class="empty-state">
+                  <i>Report</i>
+                  <h4>No Data Available</h4>
+                  <p class="text-sm">Select a month to view report</p>
+                </div>
+              </div>
+            </div>
+            <div id="tsm-details-container" class="hidden">
+              <button data-portal-click="26" class="back-button">Back to RSM List</button>
+              <div class="card">
+                <h4 id="tsm-details-title" style="margin-top:0">TSM-wise Performance</h4>
+                <div id="tsm-details-content"></div>
+              </div>
+            </div>
+            <div id="asm-dealer-details-container" class="hidden">
+              <button data-portal-click="27" class="back-button">Back to TSM List</button>
+              <div class="card">
+                <h4 id="asm-dealer-details-title" style="margin-top:0">Dealer-wise Performance</h4>
+                <div id="asm-dealer-details-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="purify.min.js" defer></script>
+<script src="transport.js" defer></script>
+<script src="portal.js" defer></script>
 </body>
 </html>
