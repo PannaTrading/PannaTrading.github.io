@@ -247,7 +247,7 @@ else{extra.classList.add('hidden');by('dealer-select').disabled=true;by('depot-i
 function saleTypeChanged(){
 var isVisit=by('sale-type').value==='visite';by('below-phone').classList.toggle('hidden',!by('sale-type').value);
 by('visit-section').classList.toggle('hidden',!isVisit);
-by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);by('delivery-location-field').classList.toggle('hidden',isVisit);by('delivery-location').required=!isVisit;if(isVisit){by('delivery-extra-row').classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true}else deliveryChanged();
+by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);var showDelivery=!!by('sale-type').value&&!isVisit;by('delivery-location-field').classList.toggle('hidden',!showDelivery);by('delivery-location').required=showDelivery;if(!showDelivery){by('delivery-extra-row').classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true}else deliveryChanged();
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
 }
 function compressPhoto_(file){return new Promise(function(resolve,reject){
