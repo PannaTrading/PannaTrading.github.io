@@ -38,7 +38,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 .item{display:grid;grid-template-columns:2fr .7fr .8fr .9fr auto;gap:10px;align-items:end;margin-bottom:10px}
 .item .remove{background:#fdecea;color:var(--danger);border:1px solid #f3c1bd;padding:10px 14px}
 .order-summary{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
-.order-summary .total{font-size:20px;font-weight:800}
+.order-summary .total{font-size:20px;font-weight:800}#save-sale{margin-left:auto}
 .photo-field{display:grid;gap:8px}
 .photo-field img{max-width:220px;border-radius:12px;border:1px solid var(--line)}
 .receipt-header{text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--brand)}
@@ -153,7 +153,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <img id="photo-preview" class="hidden" alt="Selected photo preview">
 </div>
 <div class="order-summary">
-<div><div class="total">Total: <span id="order-total">BDT 0</span></div><div id="item-count">0 items</div><div id="estimate">Estimated total: BDT 0</div></div>
+<div id="order-totals"><div class="total">Total: <span id="order-total">BDT 0</span></div><div id="item-count">0 items</div><div id="estimate">Estimated total: BDT 0</div></div>
 <button class="btn-accent" id="save-sale" type="submit">Create invoice &amp; save</button>
 </div>
 <p id="sale-status" class="status" role="status"></p></div>
@@ -247,7 +247,7 @@ else{extra.classList.add('hidden');by('dealer-select').disabled=true;by('depot-i
 function saleTypeChanged(){
 var isVisit=by('sale-type').value==='visite';by('below-phone').classList.toggle('hidden',!by('sale-type').value);
 by('visit-section').classList.toggle('hidden',!isVisit);
-by('products-section').classList.toggle('hidden',isVisit);
+by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
 }
 function compressPhoto_(file){return new Promise(function(resolve,reject){
