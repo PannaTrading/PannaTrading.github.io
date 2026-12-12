@@ -138,7 +138,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <label>Address<input id="address" name="address" required maxlength="200"></label>
 <label>Phone<input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+\- ]{11,15}" title="Enter the customer phone number with its leading zero" maxlength="15"></label>
 </div>
-<div id="below-phone" class="hidden" style="display:grid;gap:14px"><label class="checkbox"><input type="checkbox" id="whatsapp" name="whatsapp" checked> Send this invoice to the customer on WhatsApp</label>
+<div id="below-phone" class="hidden" style="display:grid;gap:14px"><label id="whatsapp-field" class="checkbox"><input type="checkbox" id="whatsapp" name="whatsapp" checked> Send this invoice to the customer on WhatsApp</label>
 <div id="products-section">
 <h2>Products</h2>
 <div id="items"></div>
@@ -247,7 +247,7 @@ else{extra.classList.add('hidden');by('dealer-select').disabled=true;by('depot-i
 function saleTypeChanged(){
 var isVisit=by('sale-type').value==='visite';by('below-phone').classList.toggle('hidden',!by('sale-type').value);
 by('visit-section').classList.toggle('hidden',!isVisit);
-by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);var showDelivery=!!by('sale-type').value&&!isVisit;by('delivery-location-field').classList.toggle('hidden',!showDelivery);by('delivery-location').required=showDelivery;if(!showDelivery){by('delivery-extra-row').classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true}else deliveryChanged();
+by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);by('whatsapp-field').classList.toggle('hidden',isVisit);if(isVisit)by('whatsapp').checked=false;var showDelivery=!!by('sale-type').value&&!isVisit;by('delivery-location-field').classList.toggle('hidden',!showDelivery);by('delivery-location').required=showDelivery;if(!showDelivery){by('delivery-extra-row').classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true}else deliveryChanged();
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
 }
 function compressPhoto_(file){return new Promise(function(resolve,reject){
