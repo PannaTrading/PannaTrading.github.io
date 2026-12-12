@@ -126,7 +126,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <form id="sale" class="card" autocomplete="off">
 <div class="sale-toolbar">
 <label>Sales Type<select id="sale-type" name="salesType" required></select></label>
-<label>Delivery Location<select id="delivery-location" name="deliveryLocation" required onchange="deliveryChanged()"></select></label>
+<label id="delivery-location-field">Delivery Location<select id="delivery-location" name="deliveryLocation" required onchange="deliveryChanged()"></select></label>
 </div>
 <div id="delivery-extra-row" class="hidden">
 <label id="dealer-wrap">Dealer<select id="dealer-select" name="deliveryPlace" disabled></select></label>
@@ -247,7 +247,7 @@ else{extra.classList.add('hidden');by('dealer-select').disabled=true;by('depot-i
 function saleTypeChanged(){
 var isVisit=by('sale-type').value==='visite';by('below-phone').classList.toggle('hidden',!by('sale-type').value);
 by('visit-section').classList.toggle('hidden',!isVisit);
-by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);
+by('products-section').classList.toggle('hidden',isVisit);by('order-totals').classList.toggle('hidden',isVisit);by('delivery-location-field').classList.toggle('hidden',isVisit);by('delivery-location').required=!isVisit;if(isVisit){by('delivery-extra-row').classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true}else deliveryChanged();
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
 }
 function compressPhoto_(file){return new Promise(function(resolve,reject){
