@@ -138,7 +138,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <label>Address<input id="address" name="address" required maxlength="200"></label>
 <label>Phone<input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+\- ]{11,15}" title="Enter the customer phone number with its leading zero" maxlength="15"></label>
 </div>
-<label class="checkbox"><input type="checkbox" id="whatsapp" name="whatsapp" checked> Send this invoice to the customer on WhatsApp</label>
+<div id="below-phone" class="hidden" style="display:grid;gap:14px"><label class="checkbox"><input type="checkbox" id="whatsapp" name="whatsapp" checked> Send this invoice to the customer on WhatsApp</label>
 <div id="products-section">
 <h2>Products</h2>
 <div id="items"></div>
@@ -156,7 +156,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <div><div class="total">Total: <span id="order-total">BDT 0</span></div><div id="item-count">0 items</div><div id="estimate">Estimated total: BDT 0</div></div>
 <button class="btn-accent" id="save-sale" type="submit">Create invoice &amp; save</button>
 </div>
-<p id="sale-status" class="status" role="status"></p>
+<p id="sale-status" class="status" role="status"></p></div>
 </form>
 <section id="receipt" class="card receipt hidden">
 <div class="receipt-header"><div class="company-name">P.T. Consumer Products Industries</div><div class="company-address">9 DIT, Rajuk Avenue, Ali Bhaban (4th Floor), Motijheel, Dhaka, Bangladesh</div><div class="company-phone">Phone: +880 222 3390 419</div></div>
@@ -245,7 +245,7 @@ else if(loc==='Depo'){extra.classList.remove('hidden');by('dealer-wrap').classLi
 else{extra.classList.add('hidden');by('dealer-select').disabled=true;by('depot-input').disabled=true;}
 }
 function saleTypeChanged(){
-var isVisit=by('sale-type').value==='visite';
+var isVisit=by('sale-type').value==='visite';by('below-phone').classList.toggle('hidden',!by('sale-type').value);
 by('visit-section').classList.toggle('hidden',!isVisit);
 by('products-section').classList.toggle('hidden',isVisit);
 by('save-sale').textContent=isVisit?'Submit visit':'Create invoice & save';
