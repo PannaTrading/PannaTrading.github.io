@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>পাইকারি বিক্রয় ও ইনভয়েস সিস্টেম</title>
+<title>Wholesale Sales &amp; Invoice System</title>
 <style>
 :root{--ink:#1b3b2c;--brand:#175e43;--brand-2:#0f3d2c;--accent:#f5a400;--bg:#f7f4ec;--card:#fff;--muted:#68736d;--line:#e4e0d3;--danger:#b3261e;--radius:18px;--shadow:0 18px 40px rgba(27,59,44,.13)}
 *{box-sizing:border-box}
@@ -109,19 +109,19 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 <main class="wrap">
 <section id="login" class="card">
 <p class="login-brand">P.T. Consumer Products Industries</p>
-<h1>পাইকারি বিক্রয় ও ইনভয়েস সিস্টেম</h1>
-<p>ইনভয়েস তৈরি করতে আপনার কর্মচারী আইডি দিয়ে সাইন ইন করুন।</p>
+<h1>Wholesale Sales &amp; Invoice System</h1>
+<p>Sign in with your Employee ID to create an invoice.</p>
 <form id="login-form">
-<label>কর্মচারী আইডি<input id="login-id" name="employeeId" inputmode="numeric" autocomplete="username" placeholder="আপনার কর্মচারী আইডি লিখুন" required></label>
-<button class="btn-primary" type="submit">সাইন ইন করুন</button>
+<label>Employee ID<input id="login-id" name="employeeId" inputmode="numeric" autocomplete="username" placeholder="Enter your Employee ID" required></label>
+<button class="btn-primary" type="submit">Sign In</button>
 <p id="login-error" class="error" role="alert"></p>
 </form>
 </section>
-<footer class="invoice-credit">তৈরি করেছেন <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener">Masum Billah</a></footer>
+<footer class="invoice-credit">Developed by <a href="https://itsmebillah.github.io/" target="_blank" rel="noopener">Masum Billah</a></footer>
 <section id="app" class="hidden">
 <div class="topbar card">
 <div class="profile" id="profile"></div>
-<div><button class="small-link" id="prev-report" type="button">আগের রিপোর্ট</button><button class="small-link logout-link" id="logout-btn" type="button">লগআউট</button><p id="prev-status" class="small-note"></p></div>
+<div><button class="small-link" id="prev-report" type="button">Previous Report</button><button class="small-link logout-link" id="logout-btn" type="button">Logout</button><p id="prev-status" class="small-note"></p></div>
 </div>
 <form id="sale" class="card" autocomplete="off">
 <div class="sale-toolbar">
@@ -190,7 +190,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 20
 </section>
 <section id="admin-report" class="card hidden">
 <button class="ghost back-btn" id="report-back" type="button">&larr; ফিরে যান</button>
-<h2>আগের রিপোর্ট</h2>
+<h2>Previous Report</h2>
 <p id="report-note" class="status"></p>
 <div class="admin-row">
 <label>শুরুর তারিখ<input type="date" id="admin-from"></label>
@@ -274,14 +274,14 @@ saveSession({id:id,name:'Admin',designation:'ADMIN',lastActivity:Date.now()});
 by('login').classList.add('hidden');by('app').classList.remove('hidden');
 by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.remove('hidden');
 state.reportReturn={saleHidden:true,receiptHidden:true};
-by('profile').innerHTML='Admin<small>কর্মচারী আইডি '+id+'</small>';
+by('profile').innerHTML='Admin<small>Employee ID '+id+'</small>';
 bumpActivity();return;
 }
 state.seller=data.seller;state.products=data.products||[];state.dealers=data.dealers||[];
 saveSession({id:data.seller.id,name:data.seller.name,designation:data.seller.designation,lastActivity:Date.now()});
 by('login').classList.add('hidden');by('app').classList.remove('hidden');
 by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');by('sale').classList.remove('hidden');
-by('profile').innerHTML=data.seller.name+'<small>কর্মচারী আইডি '+data.seller.id+' | '+data.seller.designation+'</small>';
+by('profile').innerHTML=data.seller.name+'<small>Employee ID '+data.seller.id+' | '+data.seller.designation+'</small>';
 fillSelect(by('sale-type'),data.salesTypes||[],'বিক্রয়ের ধরন নির্বাচন করুন');
 fillSelect(by('delivery-location'),data.deliveryLocations||[],'ডেলিভারির স্থান নির্বাচন করুন');
 fillSelect(by('dealer-select'),state.dealers,'ডিলার নির্বাচন করুন');
@@ -291,8 +291,8 @@ bumpActivity();
 by('login-form').addEventListener('submit',function(ev){
 ev.preventDefault();var id=by('login-id').value.trim();
 by('login-error').textContent='';
-var btn=this.querySelector('button');btn.disabled=true;btn.textContent='সাইন ইন হচ্ছে...';
-apiPost({action:'loadSales',id:id}).then(function(data){btn.disabled=false;btn.textContent='সাইন ইন করুন';enterApp(data,id);}).catch(function(e){btn.disabled=false;btn.textContent='সাইন ইন করুন';by('login-error').textContent=e.message;});
+var btn=this.querySelector('button');btn.disabled=true;btn.textContent='Signing in…';
+apiPost({action:'loadSales',id:id}).then(function(data){btn.disabled=false;btn.textContent='Sign In';enterApp(data,id);}).catch(function(e){btn.disabled=false;btn.textContent='Sign In';by('login-error').textContent=e.message;});
 });
 by('sale').addEventListener('submit',function(ev){
 ev.preventDefault();
@@ -345,7 +345,7 @@ by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden')
 });
 by('logout-btn').addEventListener('click',logout);by('prev-report').addEventListener('click',function(){
 if(!state.seller)return;
-by('prev-status').textContent='লোড হচ্ছে...';var sm0=by('success-message');if(sm0)sm0.classList.add('hidden');
+by('prev-status').textContent='Loading previous report...';var sm0=by('success-message');if(sm0)sm0.classList.add('hidden');
 apiPost({action:'latestInvoice',id:state.seller.id}).then(function(r){
 by('prev-status').textContent='';
 var inv=r;
@@ -359,7 +359,7 @@ if(inv.length&&inv[0]&&typeof inv[0]==='object')inv=inv[0];
 else if(inv.length)inv={number:inv[0],date:inv[1],seller:inv[2],shop:inv[3],total:inv[4],pdfUrl:inv[5]};
 else inv=null;
 }
-if(!inv||(!inv.number&&!inv.invoiceNo&&!inv.invoiceNumber&&!inv.items&&!inv.lines&&!inv.shop&&!inv.shopName&&!inv.total&&!inv.grandTotal)){by('prev-status').textContent='এখনো কোনো আগের রিপোর্ট নেই।';return;}
+if(!inv||(!inv.number&&!inv.invoiceNo&&!inv.invoiceNumber&&!inv.items&&!inv.lines&&!inv.shop&&!inv.shopName&&!inv.total&&!inv.grandTotal)){by('prev-status').textContent='No previous report yet.';return;}
 var items=inv.items||inv.lines||inv.products||[];
 by('receipt-invoice-number').textContent=inv.number||inv.invoiceNo||inv.invoiceNumber||'(পরিদর্শন সংরক্ষণ হয়েছে)';
 by('receipt-date').textContent=inv.date||'';by('receipt-shop').textContent=inv.shop||inv.shopName||'';
@@ -405,7 +405,7 @@ if(!s||!s.id)return;
 if(Date.now()-(s.lastActivity||0)>IDLE_MS){clearSession();return;}
 state.seller={id:s.id,name:s.name,designation:s.designation};
 by('login').classList.add('hidden');by('app').classList.remove('hidden');
-by('profile').innerHTML=s.name+'<small>কর্মচারী আইডি '+s.id+' | '+s.designation+'</small>';
+by('profile').innerHTML=s.name+'<small>Employee ID '+s.id+' | '+s.designation+'</small>';
 by('sale').classList.add('hidden');by('receipt').classList.add('hidden');by('admin-report').classList.add('hidden');
 apiPost({action:'loadSales',id:s.id}).then(function(data){enterApp(data,s.id);}).catch(function(e){logout();});
 })();
