@@ -1015,7 +1015,8 @@
     function loadReport() {
       // Set today's date
       const today = new Date().toISOString().split('T')[0];
-      document.getElementById('dateFilter').value = today;
+      document.getElementById('fromDateFilter').value = today.slice(0, 8) + '01';
+      document.getElementById('toDateFilter').value = today;
 
       // Populate dealer dropdown
       const dealerFilter = document.getElementById('dealerFilter');
@@ -1054,18 +1055,23 @@
     }
 
     function applyReportFilters() {
-      const selectedDate = document.getElementById('dateFilter').value;
+      const fromDate = document.getElementById('fromDateFilter').value;
+      const toDate = document.getElementById('toDateFilter').value;
       const selectedDealer = document.getElementById('dealerFilter').value;
 
-      if (!selectedDate) {
-        showToast('Please select a date');
+      if (!fromDate || !toDate) {
+        showToast('Please select From Date and To Date');
+        return;
+      }
+      if (fromDate > toDate) {
+        showToast('From Date cannot be after To Date');
         return;
       }
 
       toggleLoader(true);
-      collectionRequest("getFilteredReportData", [selectedDate, selectedDealer]).then(data => {
+      collectionRequest("getFilteredReportData", [fromDate, toDate, selectedDealer]).then(data => {
           toggleLoader(false);
-          renderFilteredReport(data, selectedDate, selectedDealer);
+          renderFilteredReport(data, fromDate, selectedDealer);
           updateReportSummary(data);
         }).catch(error => {
           toggleLoader(false);
@@ -1075,7 +1081,8 @@
 
     function resetReportFilters() {
       const today = new Date().toISOString().split('T')[0];
-      document.getElementById('dateFilter').value = today;
+      document.getElementById('fromDateFilter').value = today.slice(0, 8) + '01';
+      document.getElementById('toDateFilter').value = today;
       document.getElementById('dealerFilter').value = 'all';
       applyReportFilters();
     }
@@ -1120,6 +1127,7 @@
                   <span class="text-sm">${time}</span>
                 </div>
                 <div class="text-sm" style="color: #6b7280; line-height: 1.4;">
+                  <div>Date: ${entry.date || ''}</div>
                   <div>Dealer: ${entry.dealer}</div>
                   <div>TSM: ${entry.tsm}</div>
                   ${entry.bank ? `<div>Bank: ${entry.bank}</div>` : ''}
@@ -2186,10 +2194,10 @@
     document.addEventListener('DOMContentLoaded', function() {
       // Set max date to today for date filter
       const today = new Date().toISOString().split('T')[0];
-      const dateFilter = document.getElementById('dateFilter');
-      if (dateFilter) {
-        dateFilter.max = today;
-      }
+      ['fromDateFilter', 'toDateFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.max = today;
+      });
     });
 
 document.querySelector('[data-portal-click="0"]').addEventListener("click", function () { handleLogin(); });
